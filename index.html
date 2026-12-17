@@ -192,8 +192,13 @@ $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$(
 $("#tone").addEventListener("change",e=>localStorage.setItem("irys_tone",e.target.value));
 $("#theme").addEventListener("change",e=>localStorage.setItem("irys_theme",e.target.value));
 renderMemories();
- async function preguntarAIRYS(mensaje) {
+ 
+let irysHistory = [];
+
+async function preguntarAIRYS(mensaje) {
   try {
+    const memories = getMemories();
+
     const respuesta = await fetch(
       "https://irys-api.irys-lab.workers.dev",
       {
@@ -202,19 +207,38 @@ renderMemories();
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: mensaje
+          message: mensaje,
+          memories: memories,
+          history: irysHistory
         })
       }
     );
 
+    if (!respuesta.ok) {
+      throw new Error("Error del servidor: " + respuesta.status);
+    }
+
     const datos = await respuesta.json();
-    return datos.reply || "No recibí una respuesta válida.";
+
+    if (!datos.reply) {
+      throw new Error("Respuesta inválida del servidor");
+    }
+
+    irysHistory.push(
+      { role: "user", content: mensaje },
+      { role: "assistant", content: datos.reply }
+    );
+
+    irysHistory = irysHistory.slice(-12);
+
+    return datos.reply;
 
   } catch (error) {
     console.error("Error de conexión:", error);
-    return "No pude conectar con mi servidor.";
+    throw error;
   }
- }
+}
+
 </script>
 </body>
 </html>
