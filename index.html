@@ -162,6 +162,29 @@ $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$(
 $("#tone").addEventListener("change",e=>localStorage.setItem("irys_tone",e.target.value));
 $("#theme").addEventListener("change",e=>localStorage.setItem("irys_theme",e.target.value));
 renderMemories();
+ async function preguntarAIRYS(mensaje) {
+  try {
+    const respuesta = await fetch(
+      "https://irys-api.irys-lab.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: mensaje
+        })
+      }
+    );
+
+    const datos = await respuesta.json();
+    return datos.reply || "No recibí una respuesta válida.";
+
+  } catch (error) {
+    console.error("Error de conexión:", error);
+    return "No pude conectar con mi servidor.";
+  }
+ }
 </script>
 </body>
 </html>
