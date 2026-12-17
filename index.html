@@ -1,34 +1,164 @@
+
 <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d19">
-<title>IRYS — Asistente personal v0.3</title>
+<title>IRYS — Asistente personal v0.4</title>
+
 <style>
-:root{color-scheme:dark;--bg:#090d19;--panel:#111a2b;--panel2:#162239;--line:#263653;--text:#eef4ff;--muted:#9aabc6;--blue:#59baff;--violet:#a78bfa;--good:#7ee0b1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1b3153 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-.app{max-width:980px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 18px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#1d8bd4,#8259d8);display:grid;place-items:center;box-shadow:0 0 28px #438de755}.logo svg{width:27px}
-h1{font-size:20px;letter-spacing:.16em;margin:0} .sub{font-size:11px;color:var(--muted);letter-spacing:.08em}
-.status{font-size:11px;color:var(--good);border:1px solid #285d4a;background:#10291f;padding:6px 9px;border-radius:20px}
-main{flex:1;display:flex;flex-direction:column;padding:24px 0 12px}
-.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer}.tab.active{background:#1b3454;border-color:#3976aa;color:white}
-.view{display:none;flex:1}.view.active{display:flex;flex-direction:column}
-.welcome{text-align:center;margin:18px auto 22px;max-width:540px}.orb{width:94px;height:94px;margin:0 auto 16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7e7ff,#3f9cdd 28%,#433c9e 65%,#16172f 80%);box-shadow:0 0 45px #479eff55, inset 0 0 20px #d7f1ff66;position:relative}.orb:after{content:"";position:absolute;inset:22px;border:2px solid #d9f4ff99;border-radius:50%;transform:rotate(35deg) scaleX(.62)}
-.call-launch{display:flex;justify-content:center;margin:0 0 14px}.call-launch button{border:1px solid #376caa;background:linear-gradient(135deg,#143d68,#30275f);color:#eaf5ff;border-radius:14px;padding:12px 18px;font:inherit;font-weight:650;cursor:pointer;box-shadow:0 0 22px #3b91d833}
-.call-screen{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 38%,#142c50 0,#090d19 52%);display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));text-align:center}.call-screen.open{display:flex}.call-top{width:100%;display:flex;justify-content:space-between;align-items:center;color:#a9bddc;font-size:13px}.call-center{display:flex;flex-direction:column;align-items:center;gap:18px}.call-orb{width:min(58vw,230px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 34% 28%,#e0f8ff 0,#78d6ff 12%,#2687d5 30%,#3947a5 58%,#171c46 76%);box-shadow:0 0 35px #4caeff99,0 0 90px #6555d966,inset 0 0 32px #d8f4ff88;animation:orbFloat 4s ease-in-out infinite}.call-orb:before,.call-orb:after{content:"";position:absolute;inset:-13px;border:1px solid #8ad8ff99;border-radius:50%;transform:scaleY(.43) rotate(-24deg);animation:ring 7s linear infinite}.call-orb:after{inset:8px;border-color:#d7baff88;transform:scaleY(.68) rotate(52deg);animation-direction:reverse}.call-screen.listening .call-orb{animation:pulse 1.15s ease-in-out infinite;box-shadow:0 0 50px #5cc8ffcc,0 0 125px #735cff99,inset 0 0 38px #e5f8ffbb}.call-screen.speaking .call-orb{animation:pulse .7s ease-in-out infinite}@keyframes orbFloat{50%{transform:translateY(-7px) scale(1.025)}}@keyframes pulse{50%{transform:scale(1.075);filter:brightness(1.2)}}@keyframes ring{to{rotate:360deg}}.call-title{font-size:25px;margin:0}.call-state{color:#a9bddc;font-size:14px;min-height:22px}.call-transcript{max-width:560px;color:#dceaff;font-size:14px;min-height:42px}.call-controls{display:flex;align-items:center;justify-content:center;gap:18px}.call-control{width:58px;height:58px;border:1px solid #49658c;border-radius:50%;background:#172945;color:white;font-size:21px;cursor:pointer}.call-control.primary-call{background:linear-gradient(135deg,#168bd0,#7058d8);border:0;width:68px;height:68px}.call-control.end-call{background:#8f3148;border:0}.call-note{color:#7185a5;font-size:11px;max-width:440px}.welcome h2{font-size:25px;margin:0 0 7px}.welcome p{color:var(--muted);margin:0}
-.notice{font-size:12px;color:#c8d7ef;background:#18253b;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 14px}
-.chat{display:flex;flex-direction:column;gap:12px;flex:1;min-height:220px;max-height:48vh;overflow:auto;padding:4px 2px 16px}
-.msg{max-width:85%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}.user{align-self:flex-end;background:linear-gradient(135deg,#155c91,#5141a2);border-bottom-right-radius:5px}
-.composer{display:flex;gap:9px;padding-top:12px;border-top:1px solid var(--line)} .voice-btn{border:1px solid var(--line);background:#17243a;color:var(--text);border-radius:13px;padding:0 13px;cursor:pointer}.voice-btn.active{border-color:var(--blue);background:#183b5a;color:#cdeeff}.voice-settings{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}.voice-settings label{display:flex;align-items:center;gap:6px;margin:0}.voice-settings select{width:auto;padding:6px 8px;font-size:12px}input,textarea{width:100%;background:#0d1525;border:1px solid var(--line);border-radius:13px;color:var(--text);padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--blue)}button.primary{border:0;border-radius:13px;background:linear-gradient(135deg,#168bd0,#7058d8);color:white;font-weight:650;padding:0 18px;cursor:pointer}
-.section-title{font-size:21px;margin:2px 0 5px}.hint{color:var(--muted);margin:0 0 18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.card h3{margin:0 0 6px;font-size:15px}.card p{margin:0;color:var(--muted);font-size:13px}
-.memory-form{display:flex;gap:8px;margin:12px 0}.memory-list{display:flex;flex-direction:column;gap:8px}.memory-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:#0d1525;border:1px solid var(--line);padding:11px;border-radius:12px}.memory-item span{overflow-wrap:anywhere}.delete{border:1px solid #70404b;background:#321b27;color:#ffb7c4;border-radius:9px;padding:5px 9px;cursor:pointer}
-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0d1525;color:var(--text);font:inherit}
-footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
-@media(min-width:700px){.app{padding:24px 32px}.welcome{margin-top:34px}.chat{max-height:55vh}.msg{max-width:72%}}
- 
+:root{
+  color-scheme:dark;
+  --bg:#090d19;
+  --panel:#111a2b;
+  --panel2:#162239;
+  --line:#263653;
+  --text:#eef4ff;
+  --muted:#9aabc6;
+  --blue:#59baff;
+  --violet:#a78bfa;
+  --good:#7ee0b1;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:radial-gradient(circle at 50% -10%,#1b3153 0,transparent 38%),var(--bg);
+  color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  min-height:100vh;
+}
+
+.app{
+  max-width:980px;
+  margin:auto;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  padding:18px;
+}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 2px 18px;
+  border-bottom:1px solid var(--line);
+}
+
+.brand{display:flex;align-items:center;gap:12px}
+
+.logo{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#1d8bd4,#8259d8);
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 28px #438de755;
+}
+
+.logo svg{width:27px}
+
+h1{font-size:20px;letter-spacing:.16em;margin:0}
+
+.sub{
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.08em;
+}
+
+.status{
+  font-size:11px;
+  color:var(--good);
+  border:1px solid #285d4a;
+  background:#10291f;
+  padding:6px 9px;
+  border-radius:20px;
+}
+
+main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:24px 0 12px;
+}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+
+.tab{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--muted);
+  border-radius:12px;
+  padding:9px 14px;
+  font:inherit;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:#1b3454;
+  border-color:#3976aa;
+  color:white;
+}
+
+.view{display:none;flex:1}
+.view.active{display:flex;flex-direction:column}
+
+.welcome{
+  text-align:center;
+  margin:18px auto 22px;
+  max-width:540px;
+}
+
+.orb{
+  width:94px;
+  height:94px;
+  margin:0 auto 16px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#b7e7ff,#3f9cdd 28%,#433c9e 65%,#16172f 80%);
+  box-shadow:0 0 45px #479eff55,inset 0 0 20px #d7f1ff66;
+  position:relative;
+}
+
+.orb:after{
+  content:"";
+  position:absolute;
+  inset:22px;
+  border:2px solid #d9f4ff99;
+  border-radius:50%;
+  transform:rotate(35deg) scaleX(.62);
+}
+
+.welcome h2{font-size:25px;margin:0 0 7px}
+.welcome p{color:var(--muted);margin:0}
+
+.call-launch{
+  display:flex;
+  justify-content:center;
+  margin:0 0 14px;
+}
+
+.call-launch button{
+  border:1px solid #376caa;
+  background:linear-gradient(135deg,#143d68,#30275f);
+  color:#eaf5ff;
+  border-radius:14px;
+  padding:12px 18px;
+  font:inherit;
+  font-weight:650;
+  cursor:pointer;
+  box-shadow:0 0 22px #3b91d833;
+}
+
 .chat-manager{
   background:var(--panel);
   border:1px solid var(--line);
@@ -36,6 +166,7 @@ footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
   padding:13px;
   margin-bottom:14px;
 }
+
 .chat-manager-header{
   display:flex;
   align-items:center;
@@ -43,10 +174,9 @@ footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
   gap:10px;
   margin-bottom:10px;
 }
-.chat-manager-header h3{
-  margin:0;
-  font-size:14px;
-}
+
+.chat-manager-header h3{margin:0;font-size:14px}
+
 #newChatBtn{
   background:#183b5a;
   color:white;
@@ -56,11 +186,13 @@ footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
   font:inherit;
   cursor:pointer;
 }
+
 .chat-list{
   display:flex;
   flex-direction:column;
   gap:7px;
 }
+
 .chat-list button{
   background:#0d1525;
   color:var(--text);
@@ -71,83 +203,510 @@ footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
   font:inherit;
   cursor:pointer;
 }
+
 .chat-list button.active{
   border-color:var(--blue);
   background:#18304c;
 }
 
+.notice{
+  font-size:12px;
+  color:#c8d7ef;
+  background:#18253b;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 13px;
+  margin:0 0 14px;
+}
+
+.chat{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  flex:1;
+  min-height:220px;
+  max-height:48vh;
+  overflow:auto;
+  padding:4px 2px 16px;
+}
+
+.msg{
+  max-width:85%;
+  padding:12px 14px;
+  border-radius:16px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.bot{
+  align-self:flex-start;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-bottom-left-radius:5px;
+}
+
+.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#155c91,#5141a2);
+  border-bottom-right-radius:5px;
+}
+
+.composer{
+  display:flex;
+  gap:9px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+}
+
+.voice-btn{
+  border:1px solid var(--line);
+  background:#17243a;
+  color:var(--text);
+  border-radius:13px;
+  padding:0 13px;
+  cursor:pointer;
+}
+
+.voice-btn.active{
+  border-color:var(--blue);
+  background:#183b5a;
+  color:#cdeeff;
+}
+
+.voice-settings{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:10px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.voice-settings label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0;
+}
+
+.voice-settings select{
+  width:auto;
+  padding:6px 8px;
+  font-size:12px;
+}
+
+input,textarea{
+  width:100%;
+  background:#0d1525;
+  border:1px solid var(--line);
+  border-radius:13px;
+  color:var(--text);
+  padding:12px 13px;
+  font:inherit;
+  outline:none;
+}
+
+input:focus,textarea:focus{border-color:var(--blue)}
+
+button.primary{
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(135deg,#168bd0,#7058d8);
+  color:white;
+  font-weight:650;
+  padding:0 18px;
+  cursor:pointer;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.section-title{font-size:21px;margin:2px 0 5px}
+
+.hint{color:var(--muted);margin:0 0 18px}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:12px;
+}
+
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+
+.memory-form{display:flex;gap:8px;margin:12px 0}
+
+.memory-list{display:flex;flex-direction:column;gap:8px}
+
+.memory-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  background:#0d1525;
+  border:1px solid var(--line);
+  padding:11px;
+  border-radius:12px;
+}
+
+.memory-item span{overflow-wrap:anywhere}
+
+.delete{
+  border:1px solid #70404b;
+  background:#321b27;
+  color:#ffb7c4;
+  border-radius:9px;
+  padding:5px 9px;
+  cursor:pointer;
+}
+
+label{
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  margin:12px 0 6px;
+}
+
+select{
+  width:100%;
+  padding:11px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#0d1525;
+  color:var(--text);
+  font:inherit;
+}
+
+footer{
+  text-align:center;
+  color:#72839f;
+  font-size:11px;
+  padding:15px 0 4px;
+}
+
+/* MODO LLAMADA */
+
+.call-screen{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:radial-gradient(circle at 50% 38%,#142c50 0,#090d19 52%);
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+  text-align:center;
+}
+
+.call-screen.open{display:flex}
+
+.call-top{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#a9bddc;
+  font-size:13px;
+}
+
+.call-center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+
+.call-orb{
+  width:min(58vw,230px);
+  aspect-ratio:1;
+  border-radius:50%;
+  position:relative;
+  background:radial-gradient(circle at 34% 28%,#e0f8ff 0,#78d6ff 12%,#2687d5 30%,#3947a5 58%,#171c46 76%);
+  box-shadow:0 0 35px #4caeff99,0 0 90px #6555d966,inset 0 0 32px #d8f4ff88;
+  animation:orbFloat 4s ease-in-out infinite;
+}
+
+.call-orb:before,.call-orb:after{
+  content:"";
+  position:absolute;
+  inset:-13px;
+  border:1px solid #8ad8ff99;
+  border-radius:50%;
+  transform:scaleY(.43) rotate(-24deg);
+  animation:ring 7s linear infinite;
+}
+
+.call-orb:after{
+  inset:8px;
+  border-color:#d7baff88;
+  transform:scaleY(.68) rotate(52deg);
+  animation-direction:reverse;
+}
+
+.call-screen.listening .call-orb{
+  animation:pulse 1.15s ease-in-out infinite;
+  box-shadow:0 0 50px #5cc8ffcc,0 0 125px #735cff99,inset 0 0 38px #e5f8ffbb;
+}
+
+.call-screen.speaking .call-orb{animation:pulse .7s ease-in-out infinite}
+
+@keyframes orbFloat{
+  50%{transform:translateY(-7px) scale(1.025)}
+}
+
+@keyframes pulse{
+  50%{transform:scale(1.075);filter:brightness(1.2)}
+}
+
+@keyframes ring{to{rotate:360deg}}
+
+.call-title{font-size:25px;margin:0}
+.call-state{color:#a9bddc;font-size:14px;min-height:22px}
+.call-transcript{max-width:560px;color:#dceaff;font-size:14px;min-height:42px}
+
+.call-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+}
+
+.call-control{
+  width:58px;
+  height:58px;
+  border:1px solid #49658c;
+  border-radius:50%;
+  background:#172945;
+  color:white;
+  font-size:21px;
+  cursor:pointer;
+}
+
+.call-control.primary-call{
+  background:linear-gradient(135deg,#168bd0,#7058d8);
+  border:0;
+  width:68px;
+  height:68px;
+}
+
+.call-control.end-call{background:#8f3148;border:0}
+
+.call-note{
+  color:#7185a5;
+  font-size:11px;
+  max-width:440px;
+}
+
+@media(min-width:700px){
+  .app{padding:24px 32px}
+  .welcome{margin-top:34px}
+  .chat{max-height:55vh}
+  .msg{max-width:72%}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
- <div class="brand">
-  <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 16C8 7 24 7 28 16C24 25 8 25 4 16Z" stroke="white" stroke-width="1.8"/><circle cx="16" cy="16" r="5" stroke="white" stroke-width="1.8"/><circle cx="16" cy="16" r="2" fill="white"/></svg></div>
-  <div><h1>IRYS</h1><div class="sub">ASISTENTE PERSONAL</div></div>
- </div>
- <div class="status">● PROTOTIPO LOCAL</div>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M4 16C8 7 24 7 28 16C24 25 8 25 4 16Z" stroke="white" stroke-width="1.8"/>
+        <circle cx="16" cy="16" r="5" stroke="white" stroke-width="1.8"/>
+        <circle cx="16" cy="16" r="2" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <h1>IRYS</h1>
+      <div class="sub">ASISTENTE PERSONAL</div>
+    </div>
+  </div>
+  <div class="status">● SISTEMA CONECTADO</div>
 </header>
+
 <main>
- <nav class="tabs" aria-label="Secciones">
+
+<nav class="tabs" aria-label="Secciones">
   <button class="tab active" data-view="chat">Conversación</button>
   <button class="tab" data-view="memory">Memoria</button>
   <button class="tab" data-view="settings">Identidad</button>
- </nav>
- <section class="view active" id="chat">
-  <div class="welcome"><div class="orb"></div><h2>Hola. Soy IRYS.</h2><p>Tu espacio personal para pensar, aprender y organizarte.</p></div>
+</nav>
+
+<section class="view active" id="chat">
+
+  <div class="welcome">
+    <div class="orb"></div>
+    <h2>Hola. Soy IRYS.</h2>
+    <p>Tu espacio personal para pensar, aprender y organizarte.</p>
+  </div>
+
+  <div class="chat-manager">
+    <div class="chat-manager-header">
+      <h3>Mis conversaciones</h3>
+      <button type="button" id="newChatBtn">＋ Nuevo chat</button>
+    </div>
+    <div id="chatList" class="chat-list"></div>
+  </div>
+
   <div class="call-launch">
-<div class="chat-manager">
-  <div class="chat-manager-header">
-    <h3>Mis conversaciones</h3>
-    <button type="button" id="newChatBtn">＋ Nuevo chat</button>
+    <button type="button" id="openCall">◉ Iniciar modo llamada</button>
   </div>
-  <div id="chatList" class="chat-list"></div>
-</div>
-<button type="button" id="openCall">◉ Iniciar modo llamada</button></div>
-  <div class="notice">Esta es la primera maqueta: todavía no estoy conectada a un modelo de IA. Tus mensajes no salen de este dispositivo.</div>
+
+  <div class="notice">
+    IRYS está conectada a un modelo de IA mediante un servidor. Los mensajes enviados al chat se procesan a través de ese servicio. Tus conversaciones y recuerdos se guardan localmente en este navegador.
+  </div>
+
   <div class="chat" id="messages" aria-live="polite">
-   <div class="msg bot">Sistema iniciado. Por ahora puedo demostrar la interfaz y guardar notas en la sección Memoria. La inteligencia real se conectará en una siguiente etapa.</div>
+    <div class="msg bot">Sistema iniciado. Selecciona una conversación o crea una nueva para comenzar.</div>
   </div>
-  <form class="composer" id="chatForm"><button class="voice-btn" id="micBtn" type="button" aria-label="Dictar mensaje" title="Dictar mensaje">🎙</button><input id="messageInput" autocomplete="off" placeholder="Escribe o dicta un mensaje…" aria-label="Mensaje"><button class="primary" type="submit">Enviar</button></form><div class="voice-settings"><label><input id="speakToggle" type="checkbox" checked style="width:auto"> Leer respuestas</label><label for="voiceRate">Velocidad</label><select id="voiceRate"><option value="0.85">Lenta</option><option value="1" selected>Normal</option><option value="1.1">Rápida</option></select><span id="voiceStatus">Voz lista cuando el dispositivo la admite</span></div>
- </section>
- <section class="view" id="memory">
-  <h2 class="section-title">Memoria de IRYS</h2><p class="hint">Notas guardadas solamente en este navegador y dispositivo.</p>
-  <div class="card"><h3>Agregar un recuerdo</h3><p>Guarda una preferencia o dato que quieras tener a mano. No agregues contraseñas ni información privada.</p>
-   <form class="memory-form" id="memoryForm"><input id="memoryInput" placeholder="Ej. Prefiero respuestas breves…" aria-label="Nuevo recuerdo"><button class="primary" type="submit">Guardar</button></form>
+
+  <form class="composer" id="chatForm">
+    <button class="voice-btn" id="micBtn" type="button" aria-label="Dictar mensaje" title="Dictar mensaje">🎙</button>
+    <input id="messageInput" autocomplete="off" placeholder="Escribe o dicta un mensaje…" aria-label="Mensaje">
+    <button class="primary" type="submit">Enviar</button>
+  </form>
+
+  <div class="voice-settings">
+    <label>
+      <input id="speakToggle" type="checkbox" checked style="width:auto">
+      Leer respuestas
+    </label>
+    <label for="voiceRate">Velocidad</label>
+    <select id="voiceRate">
+      <option value="0.85">Lenta</option>
+      <option value="1" selected>Normal</option>
+      <option value="1.1">Rápida</option>
+    </select>
+    <span id="voiceStatus">Voz lista cuando el dispositivo la admite</span>
   </div>
+
+</section>
+
+<section class="view" id="memory">
+  <h2 class="section-title">Memoria de IRYS</h2>
+  <p class="hint">Notas guardadas solamente en este navegador y dispositivo.</p>
+
+  <div class="card">
+    <h3>Agregar un recuerdo</h3>
+    <p>Guarda una preferencia o dato que quieras tener a mano. No agregues contraseñas ni información privada.</p>
+    <form class="memory-form" id="memoryForm">
+      <input id="memoryInput" placeholder="Ej. Prefiero respuestas breves…" aria-label="Nuevo recuerdo">
+      <button class="primary" type="submit">Guardar</button>
+    </form>
+  </div>
+
   <div class="memory-list" id="memoryList"></div>
- </section>
- <section class="view" id="settings">
-  <h2 class="section-title">Identidad de IRYS</h2><p class="hint">Configuración inicial del prototipo.</p>
-  <div class="card"><h3>Personalidad</h3><p>Directa, inteligente y con humor. Explica con claridad, reconoce cuando no sabe algo y no inventa respuestas.</p></div>
-  <div class="card"><h3>Estilo de respuesta</h3>
-   <label for="tone">Tono preferido</label><select id="tone"><option>Directa, inteligente y con humor</option><option>Formal y analítica</option><option>Amigable y conversadora</option></select>
-   <label for="theme">Tema visual</label><select id="theme"><option value="dark">Oscuro tecnológico</option><option value="blue">Azul profundo</option></select>
+</section>
+
+<section class="view" id="settings">
+  <h2 class="section-title">Identidad de IRYS</h2>
+  <p class="hint">Configuración inicial del prototipo.</p>
+
+  <div class="card">
+    <h3>Personalidad</h3>
+    <p>Directa, inteligente y con humor. Explica con claridad, reconoce cuando no sabe algo y no inventa respuestas.</p>
   </div>
-  <div class="card"><h3>Voz de IRYS</h3><p>IRYS intentará usar una voz femenina en español disponible en Android. Puedes activar o desactivar la lectura desde el chat. La disponibilidad depende del navegador y de las voces instaladas.</p></div><div class="card"><h3>Privacidad</h3><p>Los recuerdos se guardan en el almacenamiento local del navegador. El dictado puede usar el servicio de reconocimiento de voz del navegador y requerir conexión. No dictes contraseñas ni información privada.</p></div>
- </section>
+
+  <div class="card">
+    <h3>Estilo de respuesta</h3>
+    <label for="tone">Tono preferido</label>
+    <select id="tone">
+      <option>Directa, inteligente y con humor</option>
+      <option>Formal y analítica</option>
+      <option>Amigable y conversadora</option>
+    </select>
+
+    <label for="theme">Tema visual</label>
+    <select id="theme">
+      <option value="dark">Oscuro tecnológico</option>
+      <option value="blue">Azul profundo</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h3>Voz de IRYS</h3>
+    <p>IRYS intentará usar una voz femenina en español disponible en Android. Puedes activar o desactivar la lectura desde el chat. La disponibilidad depende del navegador y de las voces instaladas.</p>
+  </div>
+
+  <div class="card">
+    <h3>Privacidad</h3>
+    <p>Los recuerdos y las conversaciones se guardan en el almacenamiento local del navegador. Los mensajes que envías al chat se transmiten al servidor de IRYS para generar respuestas. El dictado puede usar el servicio de reconocimiento de voz del navegador. No dictes contraseñas ni información privada.</p>
+  </div>
+</section>
+
 </main>
-<footer>IRYS v0.3 · Núcleo holográfico · Sin conexión a un modelo de IA</footer>
+
+<footer>IRYS v0.4 · Núcleo holográfico · Memoria multi-chat</footer>
+
 <div class="call-screen" id="callScreen" role="dialog" aria-modal="true" aria-label="Modo llamada de IRYS">
- <div class="call-top"><span>IRYS / CONEXIÓN DE VOZ</span><button type="button" id="closeCall" class="call-control" aria-label="Cerrar llamada" style="width:42px;height:42px;font-size:17px">✕</button></div>
- <div class="call-center"><div class="call-orb" aria-hidden="true"></div><h2 class="call-title">IRYS</h2><div class="call-state" id="callState">Lista cuando tú lo estés.</div><div class="call-transcript" id="callTranscript">Pulsa el botón central para hablar conmigo.</div></div>
- <div><div class="call-controls"><button type="button" class="call-control" id="callMute" aria-label="Silenciar voz">🔊</button><button type="button" class="call-control primary-call" id="callTalk" aria-label="Hablar con IRYS">🎙</button><button type="button" class="call-control end-call" id="endCall" aria-label="Finalizar llamada">☎</button></div><p class="call-note">Demostración de interfaz: el reconocimiento de voz funciona por turnos y las respuestas aún son de prueba. No hay escucha permanente ni IA conectada.</p></div>
+
+  <div class="call-top">
+    <span>IRYS / CONEXIÓN DE VOZ</span>
+    <button type="button" id="closeCall" class="call-control" aria-label="Cerrar llamada" style="width:42px;height:42px;font-size:17px">✕</button>
+  </div>
+
+  <div class="call-center">
+    <div class="call-orb" aria-hidden="true"></div>
+    <h2 class="call-title">IRYS</h2>
+    <div class="call-state" id="callState">Lista cuando tú lo estés.</div>
+    <div class="call-transcript" id="callTranscript">Pulsa el botón central para hablar conmigo.</div>
+  </div>
+
+  <div>
+    <div class="call-controls">
+      <button type="button" class="call-control" id="callMute" aria-label="Silenciar voz">🔊</button>
+      <button type="button" class="call-control primary-call" id="callTalk" aria-label="Hablar con IRYS">🎙</button>
+      <button type="button" class="call-control end-call" id="endCall" aria-label="Finalizar llamada">☎</button>
+    </div>
+    <p class="call-note">Modo llamada en desarrollo: el reconocimiento funciona por turnos y las respuestas todavía son de demostración. No hay escucha permanente.</p>
+  </div>
+
 </div>
 </div>
+
 <script>
-const $=s=>document.querySelector(s);
-const messages=$("#messages");
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
- document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===b.dataset.view));
-}));
-function addMessage(text,kind){const d=document.createElement("div");d.className="msg "+kind;d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight;}
-function chooseSpanishFemaleVoice(){
- if(!("speechSynthesis" in window)) return null;
- const voices=speechSynthesis.getVoices();
- const spanish=voices.filter(v=>/^es(-|_)/i.test(v.lang));
- const femaleHints=/female|mujer|paulina|monica|lucia|helena|sabina|zira|elena/i;
- return spanish.find(v=>femaleHints.test(v.name)) || spanish[0] || null;
+const $ = s => document.querySelector(s);
+const messages = $("#messages");
+
+/* NAVEGACIÓN */
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    document.querySelectorAll(".view").forEach(view => {
+      view.classList.toggle("active", view.id === button.dataset.view);
+    });
+  });
+});
+
+/* MENSAJES */
+
+function addMessage(text, kind) {
+  const div = document.createElement("div");
+  div.className = "msg " + kind;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+/* VOZ */
+
+function chooseSpanishFemaleVoice() {
+  if (!("speechSynthesis" in window)) return null;
+
+  const voices = speechSynthesis.getVoices();
+  const spanish = voices.filter(v => /^es(-|_)/i.test(v.lang));
+  const femaleHints = /female|mujer|paulina|monica|lucia|helena|sabina|zira|elena/i;
+
+  return spanish.find(v => femaleHints.test(v.name)) || spanish[0] || null;
 }
 
 function speak(text) {
@@ -155,7 +714,6 @@ function speak(text) {
 
   speechSynthesis.cancel();
 
-  // Limpiar formato Markdown
   let cleanText = text
     .replace(/```[\s\S]*?```/g, "")
     .replace(/`([^`]+)`/g, "$1")
@@ -165,10 +723,8 @@ function speak(text) {
     .replace(/_(.*?)_/g, "$1")
     .replace(/~~(.*?)~~/g, "$1");
 
-  // Eliminar emojis y símbolos decorativos
   cleanText = cleanText.replace(/\p{Extended_Pictographic}/gu, "");
 
-  // Evitar espacios y saltos innecesarios
   cleanText = cleanText
     .replace(/[*_~#]/g, "")
     .replace(/\s+/g, " ")
@@ -187,74 +743,97 @@ function speak(text) {
   speechSynthesis.speak(utterance);
 }
 
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = () => {};
+} else {
+  $("#speakToggle").checked = false;
+  $("#speakToggle").disabled = true;
+  $("#voiceStatus").textContent = "Lectura de voz no compatible en este navegador.";
+}
 
-$("#chatForm").addEventListener("submit", async e => {
-  e.preventDefault();
+/* MEMORIA */
 
-  const input = $("#messageInput");
+function getMemories() {
+  try {
+    return JSON.parse(localStorage.getItem("irys_memories") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function renderMemories() {
+  const list = $("#memoryList");
+  list.replaceChildren();
+
+  const items = getMemories();
+
+  if (!items.length) {
+    const p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = "Aún no hay recuerdos guardados.";
+    list.appendChild(p);
+    return;
+  }
+
+  items.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "memory-item";
+
+    const span = document.createElement("span");
+    span.textContent = item;
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "Eliminar";
+
+    del.addEventListener("click", () => {
+      const memories = getMemories();
+      memories.splice(index, 1);
+      localStorage.setItem("irys_memories", JSON.stringify(memories));
+      renderMemories();
+    });
+
+    row.append(span, del);
+    list.appendChild(row);
+  });
+}
+
+$("#memoryForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const input = $("#memoryInput");
   const value = input.value.trim();
 
   if (!value) return;
 
-  addMessage(value, "user");
+  const memories = getMemories();
+  memories.push(value);
+
+  localStorage.setItem("irys_memories", JSON.stringify(memories));
+
   input.value = "";
-
-  const loading = "Conectando con mi servidor...";
-  addMessage(loading, "bot");
-
-  try {
-    const answer = await preguntarAIRYS(value);
-
-    messages.lastElementChild.textContent = answer;
-    speak(answer);
-
-  } catch (error) {
-    messages.lastElementChild.textContent =
-      "No pude comunicarme con mi servidor.";
-  }
+  renderMemories();
 });
 
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-const mic=$("#micBtn"),voiceStatus=$("#voiceStatus");
-if(SpeechRecognition){
- const recognition=new SpeechRecognition();recognition.lang="es-MX";recognition.interimResults=false;recognition.maxAlternatives=1;
- mic.addEventListener("click",()=>{
-  try{recognition.start();mic.classList.add("active");voiceStatus.textContent="Escuchando…"}catch(e){voiceStatus.textContent="El micrófono ya está activo."}
- });
- recognition.onresult=e=>{$("#messageInput").value=e.results[0][0].transcript;voiceStatus.textContent="Dictado listo. Revisa y envía tu mensaje."};
- recognition.onerror=e=>{voiceStatus.textContent=e.error==="not-allowed"?"Permiso de micrófono denegado.":"No se pudo reconocer la voz."};
- recognition.onend=()=>mic.classList.remove("active");
-}else{
- mic.disabled=true;mic.title="El dictado no está disponible en este navegador";voiceStatus.textContent="Dictado no compatible aquí; prueba otro navegador.";
-}
-if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=()=>{};}else{$("#speakToggle").checked=false;$("#speakToggle").disabled=true;voiceStatus.textContent="Lectura de voz no compatible en este navegador."}
-// Modo llamada: interfaz holográfica y conversación de voz por turnos.
-const callScreen=$("#callScreen"),callState=$("#callState"),callTranscript=$("#callTranscript"),callOrb=callScreen.querySelector(".call-orb");
-let callMuted=false,callActive=false;
-function openCall(){callScreen.classList.add("open");callActive=true;callState.textContent=SpeechRecognition?"Lista cuando tú lo estés.":"Este navegador no admite dictado aquí.";callTranscript.textContent="Pulsa el botón central para hablar conmigo.";}
-function closeCall(){callScreen.classList.remove("open","listening","speaking");callActive=false;try{if(window.irysCallRecognition)window.irysCallRecognition.stop()}catch{};if("speechSynthesis" in window)speechSynthesis.cancel();}
-$("#openCall").addEventListener("click",openCall);$("#closeCall").addEventListener("click",closeCall);$("#endCall").addEventListener("click",closeCall);
-$("#callMute").addEventListener("click",()=>{callMuted=!callMuted;$("#callMute").textContent=callMuted?"🔇":"🔊";$("#callMute").setAttribute("aria-label",callMuted?"Activar voz":"Silenciar voz")});
-function callSpeak(text){if(callMuted||!("speechSynthesis" in window))return;callScreen.classList.add("speaking");callState.textContent="IRYS está hablando…";const u=new SpeechSynthesisUtterance(text);u.lang="es-MX";u.rate=Number($("#voiceRate").value)||1;u.pitch=1.08;const v=chooseSpanishFemaleVoice();if(v)u.voice=v;u.onend=()=>{callScreen.classList.remove("speaking");if(callActive)callState.textContent="Te escucho cuando quieras."};speechSynthesis.cancel();speechSynthesis.speak(u);}
-function callReply(text){callScreen.classList.remove("listening");callTranscript.textContent="Tú: "+text;const answer="Te escuché. Todavía estoy en fase de demostración y no tengo una inteligencia artificial conectada. Pero el modo llamada ya tiene su interfaz.";addMessage(text,"user");addMessage(answer,"bot");callTranscript.textContent+="\nIRYS: "+answer;callSpeak(answer);}
-if(SpeechRecognition){const cr=new SpeechRecognition();cr.lang="es-MX";cr.interimResults=false;cr.maxAlternatives=1;window.irysCallRecognition=cr;$("#callTalk").addEventListener("click",()=>{if(!callActive)return;try{if("speechSynthesis" in window)speechSynthesis.cancel();callScreen.classList.remove("speaking");callScreen.classList.add("listening");callState.textContent="Escuchando…";callTranscript.textContent="Habla ahora…";cr.start()}catch(e){callState.textContent="No pude iniciar el micrófono. Inténtalo otra vez."}});cr.onresult=e=>callReply(e.results[0][0].transcript);cr.onerror=e=>{callScreen.classList.remove("listening");callState.textContent=e.error==="not-allowed"?"Permiso de micrófono denegado.":"No pude reconocer la voz. Inténtalo otra vez."};cr.onend=()=>callScreen.classList.remove("listening");}
-else{$("#callTalk").disabled=true;$("#callTalk").textContent="—";}
+$("#tone").addEventListener("change", event => {
+  localStorage.setItem("irys_tone", event.target.value);
+});
 
-function getMemories(){try{return JSON.parse(localStorage.getItem("irys_memories")||"[]")}catch{return []}}
-function renderMemories(){const list=$("#memoryList");list.replaceChildren();const items=getMemories();if(!items.length){const p=document.createElement("p");p.className="hint";p.textContent="Aún no hay recuerdos guardados.";list.appendChild(p);return;}
- items.forEach((item,i)=>{const row=document.createElement("div");row.className="memory-item";const span=document.createElement("span");span.textContent=item;const del=document.createElement("button");del.className="delete";del.textContent="Eliminar";del.addEventListener("click",()=>{const a=getMemories();a.splice(i,1);localStorage.setItem("irys_memories",JSON.stringify(a));renderMemories()});row.append(span,del);list.appendChild(row);});
-}
-$("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$("#memoryInput");const value=input.value.trim();if(!value)return;const a=getMemories();a.push(value);localStorage.setItem("irys_memories",JSON.stringify(a));input.value="";renderMemories();});
-$("#tone").addEventListener("change",e=>localStorage.setItem("irys_tone",e.target.value));
-$("#theme").addEventListener("change",e=>localStorage.setItem("irys_theme",e.target.value));
+$("#theme").addEventListener("change", event => {
+  localStorage.setItem("irys_theme", event.target.value);
+});
+
 renderMemories();
- 
+
+/* SISTEMA MULTI-CHAT */
+
 const IRYS_CHATS_KEY = "irys_chats";
 const IRYS_ACTIVE_CHAT_KEY = "irys_active_chat";
 
 function loadChats() {
   try {
-    return JSON.parse(localStorage.getItem(IRYS_CHATS_KEY) || "[]");
+    const chats = JSON.parse(localStorage.getItem(IRYS_CHATS_KEY) || "[]");
+    return Array.isArray(chats) ? chats : [];
   } catch {
     return [];
   }
@@ -262,6 +841,12 @@ function loadChats() {
 
 let irysChats = loadChats();
 let activeChatId = localStorage.getItem(IRYS_ACTIVE_CHAT_KEY);
+
+irysChats = irysChats.filter(chat =>
+  chat &&
+  typeof chat.id === "string" &&
+  Array.isArray(chat.messages)
+);
 
 if (!irysChats.length) {
   const firstChat = {
@@ -279,8 +864,12 @@ if (!irysChats.some(chat => chat.id === activeChatId)) {
 }
 
 function saveChats() {
-  localStorage.setItem(IRYS_CHATS_KEY, JSON.stringify(irysChats));
-  localStorage.setItem(IRYS_ACTIVE_CHAT_KEY, activeChatId);
+  try {
+    localStorage.setItem(IRYS_CHATS_KEY, JSON.stringify(irysChats));
+    localStorage.setItem(IRYS_ACTIVE_CHAT_KEY, activeChatId);
+  } catch (error) {
+    console.error("No se pudieron guardar los chats:", error);
+  }
 }
 
 function renderChatList() {
@@ -289,6 +878,7 @@ function renderChatList() {
 
   irysChats.forEach(chat => {
     const button = document.createElement("button");
+
     button.type = "button";
     button.textContent = chat.title;
     button.classList.toggle("active", chat.id === activeChatId);
@@ -305,7 +895,7 @@ function renderChatList() {
 }
 
 function renderActiveChat() {
-  const chat = irysChats.find(c => c.id === activeChatId);
+  const chat = irysChats.find(item => item.id === activeChatId);
   if (!chat) return;
 
   messages.replaceChildren();
@@ -342,51 +932,288 @@ saveChats();
 renderChatList();
 renderActiveChat();
 
- 
-let irysHistory = [];
+/* CONEXIÓN CON LA IA Y ENVÍO DE MENSAJES */
 
-async function preguntarAIRYS(mensaje) {
+$("#chatForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = $("#messageInput");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  const chat = irysChats.find(item => item.id === activeChatId);
+  if (!chat) return;
+
+  input.value = "";
+
+  chat.messages.push({
+    role: "user",
+    content: value
+  });
+
+  if (
+    chat.title === "Nuevo chat" ||
+    chat.title === "Mi primer chat"
+  ) {
+    chat.title = value.slice(0, 30);
+  }
+
+  saveChats();
+  renderChatList();
+
+  addMessage(value, "user");
+  addMessage("IRYS está pensando...", "bot");
+
+  const loadingMessage = messages.lastElementChild;
+
   try {
-    const memories = getMemories();
+    const history = chat.messages
+      .filter(item =>
+        item.role === "user" || item.role === "assistant"
+      )
+      .slice(0, -1)
+      .slice(-12);
 
-    const respuesta = await fetch(
-      "https://irys-api.irys-lab.workers.dev",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: mensaje,
-          memories: memories,
-          history: irysHistory
-        })
-      }
-    );
+    const answer = await preguntarAIRYS(value, history);
 
-    if (!respuesta.ok) {
-      throw new Error("Error del servidor: " + respuesta.status);
-    }
+    loadingMessage.textContent = answer;
 
-    const datos = await respuesta.json();
+    chat.messages.push({
+      role: "assistant",
+      content: answer
+    });
 
-    if (!datos.reply) {
-      throw new Error("Respuesta inválida del servidor");
-    }
-
-    irysHistory.push(
-      { role: "user", content: mensaje },
-      { role: "assistant", content: datos.reply }
-    );
-
-    irysHistory = irysHistory.slice(-12);
-
-    return datos.reply;
+    saveChats();
+    speak(answer);
 
   } catch (error) {
-    console.error("Error de conexión:", error);
-    throw error;
+    console.error("Error al responder:", error);
+
+    loadingMessage.textContent =
+      "No pude comunicarme con mi servidor. Inténtalo otra vez.";
   }
+});
+
+async function preguntarAIRYS(mensaje, historial = []) {
+  const respuesta = await fetch(
+    "https://irys-api.irys-lab.workers.dev",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: mensaje,
+        memories: getMemories(),
+        history: historial
+      })
+    }
+  );
+
+  if (!respuesta.ok) {
+    throw new Error("Error del servidor: " + respuesta.status);
+  }
+
+  const datos = await respuesta.json();
+
+  if (!datos.reply) {
+    throw new Error("Respuesta inválida del servidor");
+  }
+
+  return datos.reply;
+}
+
+/* DICTADO EN EL CHAT */
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const mic = $("#micBtn");
+const voiceStatus = $("#voiceStatus");
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "es-MX";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  mic.addEventListener("click", () => {
+    try {
+      recognition.start();
+      mic.classList.add("active");
+      voiceStatus.textContent = "Escuchando…";
+    } catch (error) {
+      voiceStatus.textContent = "El micrófono ya está activo.";
+    }
+  });
+
+  recognition.onresult = event => {
+    $("#messageInput").value = event.results[0][0].transcript;
+    voiceStatus.textContent = "Dictado listo. Revisa y envía tu mensaje.";
+  };
+
+  recognition.onerror = event => {
+    voiceStatus.textContent =
+      event.error === "not-allowed"
+        ? "Permiso de micrófono denegado."
+        : "No se pudo reconocer la voz.";
+  };
+
+  recognition.onend = () => {
+    mic.classList.remove("active");
+  };
+
+} else {
+  mic.disabled = true;
+  mic.title = "El dictado no está disponible en este navegador";
+  voiceStatus.textContent = "Dictado no compatible aquí; prueba otro navegador.";
+}
+
+/* MODO LLAMADA: TODAVÍA DE DEMOSTRACIÓN */
+
+const callScreen = $("#callScreen");
+const callState = $("#callState");
+const callTranscript = $("#callTranscript");
+
+let callMuted = false;
+let callActive = false;
+
+function openCall() {
+  callScreen.classList.add("open");
+  callActive = true;
+
+  callState.textContent = SpeechRecognition
+    ? "Lista cuando tú lo estés."
+    : "Este navegador no admite dictado aquí.";
+
+  callTranscript.textContent = "Pulsa el botón central para hablar conmigo.";
+}
+
+function closeCall() {
+  callScreen.classList.remove("open", "listening", "speaking");
+  callActive = false;
+
+  try {
+    if (window.irysCallRecognition) {
+      window.irysCallRecognition.stop();
+    }
+  } catch (error) {}
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+}
+
+$("#openCall").addEventListener("click", openCall);
+$("#closeCall").addEventListener("click", closeCall);
+$("#endCall").addEventListener("click", closeCall);
+
+$("#callMute").addEventListener("click", () => {
+  callMuted = !callMuted;
+
+  $("#callMute").textContent = callMuted ? "🔇" : "🔊";
+
+  $("#callMute").setAttribute(
+    "aria-label",
+    callMuted ? "Activar voz" : "Silenciar voz"
+  );
+});
+
+function callSpeak(text) {
+  if (callMuted || !("speechSynthesis" in window)) return;
+
+  callScreen.classList.add("speaking");
+  callState.textContent = "IRYS está hablando…";
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = "es-MX";
+  utterance.rate = Number($("#voiceRate").value) || 1;
+  utterance.pitch = 1.08;
+
+  const voice = chooseSpanishFemaleVoice();
+  if (voice) utterance.voice = voice;
+
+  utterance.onend = () => {
+    callScreen.classList.remove("speaking");
+
+    if (callActive) {
+      callState.textContent = "Te escucho cuando quieras.";
+    }
+  };
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+}
+
+function callReply(text) {
+  callScreen.classList.remove("listening");
+
+  callTranscript.textContent = "Tú: " + text;
+
+  const answer =
+    "Te escuché. El modo llamada todavía está en fase de demostración. La conexión con la inteligencia artificial está disponible en el chat principal.";
+
+  addMessage(text, "user");
+  addMessage(answer, "bot");
+
+  callTranscript.textContent += "\nIRYS: " + answer;
+
+  callSpeak(answer);
+}
+
+if (SpeechRecognition) {
+  const callRecognition = new SpeechRecognition();
+
+  callRecognition.lang = "es-MX";
+  callRecognition.interimResults = false;
+  callRecognition.maxAlternatives = 1;
+
+  window.irysCallRecognition = callRecognition;
+
+  $("#callTalk").addEventListener("click", () => {
+    if (!callActive) return;
+
+    try {
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+      }
+
+      callScreen.classList.remove("speaking");
+      callScreen.classList.add("listening");
+
+      callState.textContent = "Escuchando…";
+      callTranscript.textContent = "Habla ahora…";
+
+      callRecognition.start();
+
+    } catch (error) {
+      callState.textContent = "No pude iniciar el micrófono. Inténtalo otra vez.";
+    }
+  });
+
+  callRecognition.onresult = event => {
+    callReply(event.results[0][0].transcript);
+  };
+
+  callRecognition.onerror = event => {
+    callScreen.classList.remove("listening");
+
+    callState.textContent =
+      event.error === "not-allowed"
+        ? "Permiso de micrófono denegado."
+        : "No pude reconocer la voz. Inténtalo otra vez.";
+  };
+
+  callRecognition.onend = () => {
+    callScreen.classList.remove("listening");
+  };
+
+} else {
+  $("#callTalk").disabled = true;
+  $("#callTalk").textContent = "—";
 }
 
 </script>
