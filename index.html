@@ -1049,33 +1049,6 @@ async function preguntarAIRYS(mensaje, historial = []) {
   return datos.reply;
 }
 
-  const respuesta = await fetch(
-    "https://irys-api.irys-lab.workers.dev",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: mensaje,
-        memories: getMemories(),
-        history: historial
-      })
-    }
-  );
-
-  if (!respuesta.ok) {
-    throw new Error("Error del servidor: " + respuesta.status);
-  }
-
-  const datos = await respuesta.json();
-
-  if (!datos.reply) {
-    throw new Error("Respuesta inválida del servidor");
-  }
-
-  return datos.reply;
-}
 
 /* DICTADO EN EL CHAT */
 
