@@ -28,6 +28,54 @@ main{flex:1;display:flex;flex-direction:column;padding:24px 0 12px}
 label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0d1525;color:var(--text);font:inherit}
 footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
 @media(min-width:700px){.app{padding:24px 32px}.welcome{margin-top:34px}.chat{max-height:55vh}.msg{max-width:72%}}
+ 
+.chat-manager{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:13px;
+  margin-bottom:14px;
+}
+.chat-manager-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.chat-manager-header h3{
+  margin:0;
+  font-size:14px;
+}
+#newChatBtn{
+  background:#183b5a;
+  color:white;
+  border:1px solid #3976aa;
+  border-radius:10px;
+  padding:8px 12px;
+  font:inherit;
+  cursor:pointer;
+}
+.chat-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.chat-list button{
+  background:#0d1525;
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+}
+.chat-list button.active{
+  border-color:var(--blue);
+  background:#18304c;
+}
+
 </style>
 </head>
 <body>
@@ -47,7 +95,15 @@ footer{text-align:center;color:#72839f;font-size:11px;padding:15px 0 4px}
  </nav>
  <section class="view active" id="chat">
   <div class="welcome"><div class="orb"></div><h2>Hola. Soy IRYS.</h2><p>Tu espacio personal para pensar, aprender y organizarte.</p></div>
-  <div class="call-launch"><button type="button" id="openCall">◉ Iniciar modo llamada</button></div>
+  <div class="call-launch">
+<div class="chat-manager">
+  <div class="chat-manager-header">
+    <h3>Mis conversaciones</h3>
+    <button type="button" id="newChatBtn">＋ Nuevo chat</button>
+  </div>
+  <div id="chatList" class="chat-list"></div>
+</div>
+<button type="button" id="openCall">◉ Iniciar modo llamada</button></div>
   <div class="notice">Esta es la primera maqueta: todavía no estoy conectada a un modelo de IA. Tus mensajes no salen de este dispositivo.</div>
   <div class="chat" id="messages" aria-live="polite">
    <div class="msg bot">Sistema iniciado. Por ahora puedo demostrar la interfaz y guardar notas en la sección Memoria. La inteligencia real se conectará en una siguiente etapa.</div>
@@ -192,6 +248,100 @@ $("#memoryForm").addEventListener("submit",e=>{e.preventDefault();const input=$(
 $("#tone").addEventListener("change",e=>localStorage.setItem("irys_tone",e.target.value));
 $("#theme").addEventListener("change",e=>localStorage.setItem("irys_theme",e.target.value));
 renderMemories();
+ 
+const IRYS_CHATS_KEY = "irys_chats";
+const IRYS_ACTIVE_CHAT_KEY = "irys_active_chat";
+
+function loadChats() {
+  try {
+    return JSON.parse(localStorage.getItem(IRYS_CHATS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+let irysChats = loadChats();
+let activeChatId = localStorage.getItem(IRYS_ACTIVE_CHAT_KEY);
+
+if (!irysChats.length) {
+  const firstChat = {
+    id: String(Date.now()),
+    title: "Mi primer chat",
+    messages: []
+  };
+
+  irysChats.push(firstChat);
+  activeChatId = firstChat.id;
+}
+
+if (!irysChats.some(chat => chat.id === activeChatId)) {
+  activeChatId = irysChats[0].id;
+}
+
+function saveChats() {
+  localStorage.setItem(IRYS_CHATS_KEY, JSON.stringify(irysChats));
+  localStorage.setItem(IRYS_ACTIVE_CHAT_KEY, activeChatId);
+}
+
+function renderChatList() {
+  const list = $("#chatList");
+  list.replaceChildren();
+
+  irysChats.forEach(chat => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = chat.title;
+    button.classList.toggle("active", chat.id === activeChatId);
+
+    button.addEventListener("click", () => {
+      activeChatId = chat.id;
+      saveChats();
+      renderChatList();
+      renderActiveChat();
+    });
+
+    list.appendChild(button);
+  });
+}
+
+function renderActiveChat() {
+  const chat = irysChats.find(c => c.id === activeChatId);
+  if (!chat) return;
+
+  messages.replaceChildren();
+
+  if (!chat.messages.length) {
+    addMessage("Nueva conversación. ¿En qué puedo ayudarte?", "bot");
+    return;
+  }
+
+  chat.messages.forEach(item => {
+    addMessage(
+      item.content,
+      item.role === "user" ? "user" : "bot"
+    );
+  });
+}
+
+$("#newChatBtn").addEventListener("click", () => {
+  const newChat = {
+    id: String(Date.now()) + Math.random().toString(36).slice(2),
+    title: "Nuevo chat",
+    messages: []
+  };
+
+  irysChats.unshift(newChat);
+  activeChatId = newChat.id;
+
+  saveChats();
+  renderChatList();
+  renderActiveChat();
+});
+
+saveChats();
+renderChatList();
+renderActiveChat();
+
  
 let irysHistory = [];
 
