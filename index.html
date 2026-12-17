@@ -995,7 +995,60 @@ $("#chatForm").addEventListener("submit", async event => {
   }
 });
 
+
 async function preguntarAIRYS(mensaje, historial = []) {
+  // Recuperar conversaciones anteriores
+  const crossChatContext = irysChats
+    .filter(chat => chat.id !== activeChatId)
+    .map(chat => {
+      const messages = chat.messages
+        .filter(item =>
+          item &&
+          ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string"
+        )
+        .slice(-8);
+
+      if (!messages.length) return "";
+
+      return `Conversación: ${chat.title}\n` +
+        messages.map(item =>
+          `${item.role === "user" ? "Usuario" : "IRYS"}: ${item.content}`
+        ).join("\n");
+    })
+    .filter(Boolean)
+    .join("\n\n")
+    .slice(-10000);
+
+  const respuesta = await fetch(
+    "https://irys-api.irys-lab.workers.dev",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: mensaje,
+        memories: getMemories(),
+        history: historial,
+        crossChatContext
+      })
+    }
+  );
+
+  if (!respuesta.ok) {
+    throw new Error("Error del servidor: " + respuesta.status);
+  }
+
+  const datos = await respuesta.json();
+
+  if (!datos.reply) {
+    throw new Error("Respuesta inválida del servidor");
+  }
+
+  return datos.reply;
+}
+
   const respuesta = await fetch(
     "https://irys-api.irys-lab.workers.dev",
     {
