@@ -101,12 +101,33 @@ function speak(text){
  const voice=chooseSpanishFemaleVoice();if(voice)utterance.voice=voice;
  speechSynthesis.speak(utterance);
 }
-$("#chatForm").addEventListener("submit",e=>{
- e.preventDefault();const input=$("#messageInput");const value=input.value.trim();if(!value)return;
- addMessage(value,"user");input.value="";
- const answer="Todavía no tengo un modelo de inteligencia artificial conectado. Ya puedo demostrar la conversación por voz; en la siguiente etapa conectaremos un motor de IA de forma segura.";
- addMessage(answer,"bot");speak(answer);
+
+$("#chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const input = $("#messageInput");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  addMessage(value, "user");
+  input.value = "";
+
+  const loading = "Conectando con mi servidor...";
+  addMessage(loading, "bot");
+
+  try {
+    const answer = await preguntarAIRYS(value);
+
+    messages.lastElementChild.textContent = answer;
+    speak(answer);
+
+  } catch (error) {
+    messages.lastElementChild.textContent =
+      "No pude comunicarme con mi servidor.";
+  }
 });
+
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$("#micBtn"),voiceStatus=$("#voiceStatus");
 if(SpeechRecognition){
