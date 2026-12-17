@@ -93,14 +93,44 @@ function chooseSpanishFemaleVoice(){
  const femaleHints=/female|mujer|paulina|monica|lucia|helena|sabina|zira|elena/i;
  return spanish.find(v=>femaleHints.test(v.name)) || spanish[0] || null;
 }
-function speak(text){
- if(!$("#speakToggle").checked || !("speechSynthesis" in window)) return;
- speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang="es-MX";utterance.rate=Number($("#voiceRate").value)||1;utterance.pitch=1.08;
- const voice=chooseSpanishFemaleVoice();if(voice)utterance.voice=voice;
- speechSynthesis.speak(utterance);
+
+function speak(text) {
+  if (!$("#speakToggle").checked || !("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  // Limpiar formato Markdown
+  let cleanText = text
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/_(.*?)_/g, "$1")
+    .replace(/~~(.*?)~~/g, "$1");
+
+  // Eliminar emojis y símbolos decorativos
+  cleanText = cleanText.replace(/\p{Extended_Pictographic}/gu, "");
+
+  // Evitar espacios y saltos innecesarios
+  cleanText = cleanText
+    .replace(/[*_~#]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!cleanText) return;
+
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  utterance.lang = "es-MX";
+  utterance.rate = Number($("#voiceRate").value) || 1;
+  utterance.pitch = 1.08;
+
+  const voice = chooseSpanishFemaleVoice();
+  if (voice) utterance.voice = voice;
+
+  speechSynthesis.speak(utterance);
 }
+
 
 $("#chatForm").addEventListener("submit", async e => {
   e.preventDefault();
