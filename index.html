@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d19">
-<title>IRYS — Asistente personal v0.6</title>
+<title>IRYS — Asistente personal v0.7</title>
 <style>
 :root{
   color-scheme:dark;--bg:#080d18;--sidebar:#0b1220;--panel:#101a2b;
@@ -60,7 +60,7 @@ button{cursor:pointer}
 .voice-btn.active{border-color:var(--blue);background:#183b5a}
 input,textarea,select{width:100%;background:#0d1525;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 13px;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--blue)}
-button.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#168bd0,#7058d8);color:white;font-weight:650;padding:0 18px}
+button.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#168bd0,#7058d8);color:white;font-weight:650;padding:10px 18px}
 button:disabled{opacity:.5;cursor:not-allowed}
 .voice-settings{display:flex;gap:13px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
 .voice-settings label{display:flex;align-items:center;gap:6px;margin:0}
@@ -97,6 +97,24 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
 .call-control.primary-call{background:linear-gradient(135deg,#168bd0,#7058d8);border:0;width:68px;height:68px}
 .call-control.end-call{background:#8f3148;border:0}
 .call-note{color:#7185a5;font-size:11px;max-width:440px;margin-top:15px}
+
+/* MI PERFIL */
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.profile-field.full{grid-column:1/-1}
+.profile-field textarea{min-height:90px;resize:vertical}
+.profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.profile-actions button{min-height:42px}
+.profile-status{font-size:12px;color:var(--good);margin-top:10px;min-height:18px}
+.privacy-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:15px;padding:13px;background:#0d1525;border:1px solid var(--line);border-radius:12px}
+.privacy-row p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.switch{position:relative;display:inline-block;flex:0 0 48px;width:48px;height:27px}
+.switch input{opacity:0;width:0;height:0}
+.switch-slider{position:absolute;inset:0;cursor:pointer;background:#34435b;border-radius:30px;transition:.2s}
+.switch-slider:before{content:"";position:absolute;width:19px;height:19px;left:4px;top:4px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.switch-slider{background:#168bd0}
+.switch input:checked+.switch-slider:before{transform:translateX(21px)}
+.privacy-note{font-size:12px;color:var(--muted);margin-top:12px}
+.danger-action{border:1px solid #70404b;background:#321b27;color:#ffb7c4;border-radius:12px;padding:10px 15px}
 @media(max-width:760px){
  .sidebar{position:fixed;inset:0 auto 0 0;width:min(285px,84vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:15px 0 50px #0008}
  .sidebar.open{transform:translateX(0)}
@@ -105,6 +123,9 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
  .chat-view{height:calc(100vh - 80px)}.welcome{margin:12px auto 18px}.welcome h2{font-size:22px}
  .msg{max-width:90%}.placeholder-grid{grid-template-columns:1fr}
  .chat-search{max-width:145px}
+ .profile-grid{grid-template-columns:1fr}
+ .profile-field.full{grid-column:auto}
+ .privacy-row{align-items:flex-start}
 }
 @media(min-width:761px){.sidebar{position:sticky;top:0;height:100vh}}
 </style>
@@ -126,6 +147,7 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
     <div class="nav-group">
       <p class="nav-label">Tu IRYS</p>
       <button class="nav-btn" data-view="personalize"><span class="nav-icon">✧</span>Personalizar</button>
+      <button class="nav-btn" data-view="profile"><span class="nav-icon">◉</span>Mi perfil</button>
       <button class="nav-btn" data-view="memory"><span class="nav-icon">◇</span>Memoria</button>
       <button class="nav-btn" data-view="devices"><span class="nav-icon">▤</span>Dispositivos vinculados</button>
     </div>
@@ -181,6 +203,79 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
         <div class="card"><h3>Estilo de respuesta</h3><label class="field-label" for="tone">Tono preferido</label><select id="tone"><option>Directa, inteligente y con humor</option><option>Formal y analítica</option><option>Amigable y conversadora</option></select></div>
         <div class="card"><h3>Voz</h3><p>IRYS utiliza Mayte de Inworld para generar respuestas habladas en español.</p></div>
       </section>
+
+      <!-- NUEVO MODULO: MI PERFIL -->
+      <section class="view" id="profile">
+        <h2 class="section-title">Mi perfil</h2>
+        <p class="hint">Tú decides qué información conoce IRYS. Todos los campos son opcionales.</p>
+
+        <div class="card">
+          <h3>Información personal</h3>
+          <p>Agrega solamente los datos que quieras guardar en este dispositivo.</p>
+          <div class="profile-grid">
+            <div class="profile-field">
+              <label class="field-label" for="profileName">Nombre o apodo</label>
+              <input id="profileName" maxlength="60" placeholder="¿Cómo quieres que te llame?">
+            </div>
+            <div class="profile-field">
+              <label class="field-label" for="profileAge">Edad</label>
+              <input id="profileAge" type="number" min="1" max="120" placeholder="Opcional">
+            </div>
+            <div class="profile-field full">
+              <label class="field-label" for="profileOccupation">Ocupación o actividad</label>
+              <input id="profileOccupation" maxlength="100" placeholder="Ej. Estudiante, diseñador...">
+            </div>
+            <div class="profile-field full">
+              <label class="field-label" for="profileAbout">Sobre mí</label>
+              <textarea id="profileAbout" maxlength="1000" placeholder="Cuéntale a IRYS un poco sobre ti..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Gustos e intereses</h3>
+          <p>Actividades, temas, entretenimiento y cosas que te interesan.</p>
+          <label class="field-label" for="profileInterests">Mis intereses</label>
+          <textarea id="profileInterests" maxlength="1200" placeholder="Ej. Tecnología, videojuegos, música, deportes..."></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Preferencias</h3>
+          <p>Cómo te gusta recibir ayuda y comunicarte.</p>
+          <label class="field-label" for="profilePreferences">Mis preferencias</label>
+          <textarea id="profilePreferences" maxlength="1200" placeholder="Ej. Prefiero explicaciones claras, ejemplos y pasos detallados..."></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Objetivos y proyectos</h3>
+          <p>Metas o proyectos que quieras tener presentes.</p>
+          <label class="field-label" for="profileGoals">Mis objetivos</label>
+          <textarea id="profileGoals" maxlength="1200" placeholder="Ej. Aprender programación, desarrollar IRYS..."></textarea>
+        </div>
+
+        <div class="profile-actions">
+          <button type="button" class="primary" id="saveProfile">Guardar perfil</button>
+          <button type="button" class="danger-action" id="deleteProfile">Eliminar perfil</button>
+        </div>
+        <div class="profile-status" id="profileStatus" aria-live="polite"></div>
+
+        <div class="card" style="margin-top:15px">
+          <h3>Privacidad y uso del perfil</h3>
+          <p>Por defecto, tu perfil permanece en este dispositivo y no se envía al servidor.</p>
+          <div class="privacy-row">
+            <div>
+              <strong>Permitir que IRYS utilice mi perfil</strong>
+              <p id="profilePermissionText">Desactivado. Tu perfil no se comparte con el servidor.</p>
+            </div>
+            <label class="switch" aria-label="Permitir uso del perfil">
+              <input type="checkbox" id="profilePermission">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <p class="privacy-note">Al activarlo, los datos del perfil se incluirán como contexto en las solicitudes de chat y llamada enviadas al servidor de IRYS. Puedes desactivarlo cuando quieras. No guardes contraseñas, domicilios ni datos financieros aquí.</p>
+        </div>
+      </section>
+
       <section class="view" id="memory">
         <h2 class="section-title">Memoria de IRYS</h2><p class="hint">Recuerdos guardados localmente en este navegador y dispositivo.</p>
         <div class="card"><h3>Agregar un recuerdo</h3><p>Guarda preferencias o datos útiles. No agregues contraseñas ni información privada.</p><form class="memory-form" id="memoryForm"><input id="memoryInput" placeholder="Ej. Prefiero respuestas breves…" aria-label="Nuevo recuerdo"><button class="primary" type="submit">Guardar</button></form></div>
@@ -197,11 +292,11 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
       <section class="view" id="settings">
         <h2 class="section-title">Configuración</h2><p class="hint">Preferencias generales de esta instalación.</p>
         <div class="card"><h3>Tema visual</h3><label class="field-label" for="theme">Apariencia</label><select id="theme"><option value="dark">Oscuro tecnológico</option><option value="blue">Azul profundo</option></select></div>
-        <div class="card"><h3>Privacidad y almacenamiento</h3><p>Los chats y recuerdos se guardan en el almacenamiento local del navegador. Los mensajes enviados al chat se transmiten al servidor de IRYS para generar respuestas. El audio se solicita a Inworld mediante el servidor de IRYS.</p></div>
-        <div class="card"><h3>Estado del sistema</h3><p>Interfaz IRYS v0.6 · Núcleo IA conectado mediante Cloudflare Worker.</p></div>
+        <div class="card"><h3>Privacidad y almacenamiento</h3><p>Los chats, recuerdos y perfil se guardan en el almacenamiento local del navegador. Los mensajes enviados al chat se transmiten al servidor de IRYS para generar respuestas. El audio se solicita a Inworld mediante el servidor de IRYS.</p></div>
+        <div class="card"><h3>Estado del sistema</h3><p>Interfaz IRYS v0.7 · Núcleo IA conectado mediante Cloudflare Worker.</p></div>
       </section>
     </main>
-    <footer>IRYS v0.6 · Interfaz modular · Memoria multi-chat local</footer>
+    <footer>IRYS v0.7 · Perfil local · Memoria multi-chat local</footer>
   </div>
 </div>
 
@@ -217,8 +312,15 @@ const messages = $("#messages");
 const CHAT_KEY = "irys_chats";
 const ACTIVE_KEY = "irys_active_chat";
 const MEMORY_KEY = "irys_memories";
+const PROFILE_KEY = "irys_profile_v07";
+const PROFILE_PERMISSION_KEY = "irys_profile_permission_v07";
 const IRYS_API = "https://irys-api.irys-lab.workers.dev";
-const titles = {chat:"Chats",projects:"Proyectos",images:"Imágenes",personalize:"Personalizar",memory:"Memoria",devices:"Dispositivos vinculados",settings:"Configuración"};
+const titles = {
+  chat:"Chats",projects:"Proyectos",images:"Imágenes",
+  personalize:"Personalizar",profile:"Mi perfil",
+  memory:"Memoria",devices:"Dispositivos vinculados",
+  settings:"Configuración"
+};
 
 function showView(id){
   document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id===id));
@@ -294,6 +396,143 @@ $("#memoryForm").addEventListener("submit",event=>{
   event.preventDefault();const input=$("#memoryInput");const value=input.value.trim();if(!value)return;
   const data=getMemories();data.push(value);localStorage.setItem(MEMORY_KEY,JSON.stringify(data));input.value="";renderMemories();
 });
+
+/* PERFIL PERSONAL */
+const profileFields = {
+  name:$("#profileName"),
+  age:$("#profileAge"),
+  occupation:$("#profileOccupation"),
+  about:$("#profileAbout"),
+  interests:$("#profileInterests"),
+  preferences:$("#profilePreferences"),
+  goals:$("#profileGoals")
+};
+
+function emptyProfile(){
+  return {name:"",age:"",occupation:"",about:"",interests:"",preferences:"",goals:""};
+}
+
+function getProfile(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+    if(!saved||typeof saved!=="object")return emptyProfile();
+    const profile=emptyProfile();
+    Object.keys(profile).forEach(key=>{
+      profile[key]=typeof saved[key]==="string"?saved[key]:"";
+    });
+    return profile;
+  }catch{
+    return emptyProfile();
+  }
+}
+
+function saveProfile(showMessage=true){
+  const profile={};
+  Object.keys(profileFields).forEach(key=>{
+    profile[key]=profileFields[key].value.trim();
+  });
+
+  if(profile.age){
+    const age=Number(profile.age);
+    if(!Number.isInteger(age)||age<1||age>120){
+      $("#profileStatus").textContent="Revisa la edad. Introduce un número válido.";
+      return false;
+    }
+  }
+
+  try{
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+    if(showMessage)$("#profileStatus").textContent="Perfil guardado en este dispositivo.";
+    return true;
+  }catch(error){
+    console.error("Error guardando perfil:",error);
+    $("#profileStatus").textContent="No se pudo guardar. Revisa el almacenamiento disponible.";
+    return false;
+  }
+}
+
+function loadProfileIntoForm(){
+  const profile=getProfile();
+  Object.keys(profileFields).forEach(key=>{
+    profileFields[key].value=profile[key];
+  });
+}
+
+function isProfilePermissionEnabled(){
+  return localStorage.getItem(PROFILE_PERMISSION_KEY)==="true";
+}
+
+function updateProfilePermissionUI(){
+  const enabled=isProfilePermissionEnabled();
+  $("#profilePermission").checked=enabled;
+  $("#profilePermissionText").textContent=enabled
+    ?"Activado. IRYS puede recibir tu perfil como contexto en las solicitudes."
+    :"Desactivado. Tu perfil no se comparte con el servidor.";
+}
+
+function getProfileContext(){
+  if(!isProfilePermissionEnabled())return "";
+
+  const profile=getProfile();
+  const labels={
+    name:"Nombre o apodo",
+    age:"Edad",
+    occupation:"Ocupación o actividad",
+    about:"Sobre mí",
+    interests:"Intereses",
+    preferences:"Preferencias",
+    goals:"Objetivos y proyectos"
+  };
+
+  const lines=Object.keys(labels)
+    .filter(key=>profile[key])
+    .map(key=>`${labels[key]}: ${profile[key]}`);
+
+  if(!lines.length)return "";
+
+  return "PERFIL DEL USUARIO (información proporcionada por el usuario; úsala solo cuando sea relevante):\n"+lines.join("\n");
+}
+
+$("#saveProfile").addEventListener("click",()=>saveProfile(true));
+
+$("#deleteProfile").addEventListener("click",()=>{
+  const confirmed=confirm("¿Seguro que quieres eliminar todos los datos de tu perfil guardados en este dispositivo?");
+  if(!confirmed)return;
+
+  try{
+    localStorage.removeItem(PROFILE_KEY);
+    loadProfileIntoForm();
+    $("#profileStatus").textContent="Perfil eliminado de este dispositivo.";
+  }catch(error){
+    console.error("Error eliminando perfil:",error);
+    $("#profileStatus").textContent="No se pudo eliminar el perfil.";
+  }
+});
+
+$("#profilePermission").addEventListener("change",event=>{
+  const enabled=event.target.checked;
+
+  if(enabled){
+    const confirmed=confirm("¿Permites que IRYS incluya los datos de tu perfil en las solicitudes enviadas a su servidor? Puedes desactivar este permiso cuando quieras.");
+    if(!confirmed){
+      event.target.checked=false;
+      return;
+    }
+  }
+
+  try{
+    localStorage.setItem(PROFILE_PERMISSION_KEY,String(enabled));
+    updateProfilePermissionUI();
+  }catch(error){
+    console.error("No se pudo actualizar el permiso:",error);
+    event.target.checked=!enabled;
+    alert("No se pudo guardar el cambio de privacidad.");
+  }
+});
+
+loadProfileIntoForm();
+updateProfilePermissionUI();
+
 $("#tone").value=localStorage.getItem("irys_tone")||$("#tone").value;
 $("#theme").value=localStorage.getItem("irys_theme")||"dark";
 $("#tone").addEventListener("change",event=>localStorage.setItem("irys_tone",event.target.value));
@@ -393,9 +632,21 @@ async function preguntarAIRYS(mensaje,historial=[]){
     return `Conversación: ${chat.title}\n`+items.map(item=>`${item.role==="user"?"Usuario":"IRYS"}: ${item.content}`).join("\n");
   }).filter(Boolean).join("\n\n").slice(-10000);
 
+  const memoriesForAI=getMemories();
+  const profileContext=getProfileContext();
+
+  if(profileContext){
+    memoriesForAI.push(profileContext);
+  }
+
   const response=await fetch(IRYS_API,{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({message:mensaje,memories:getMemories(),history:historial,crossChatContext})
+    body:JSON.stringify({
+      message:mensaje,
+      memories:memoriesForAI,
+      history:historial,
+      crossChatContext
+    })
   });
 
   if(!response.ok)throw new Error("Error del servidor: "+response.status);
