@@ -148,6 +148,17 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
  .privacy-row{align-items:flex-start}
 }
 @media(min-width:761px){.sidebar{position:sticky;top:0;height:100vh}}
+
+/* DATOS PERSONALES Y CONTACTO */
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.contact-field{min-width:0;margin-top:12px}
+.contact-field.full{grid-column:1/-1}
+.contact-field input,.contact-field select{width:100%;box-sizing:border-box}
+.contact-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.contact-status{font-size:12px;color:var(--good);margin-top:10px;min-height:18px}
+.contact-warning{border:1px solid #765c2e;background:#2a2418;color:#f5d99c;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin:12px 0}
+@media(max-width:600px){.contact-grid{grid-template-columns:1fr}.contact-field.full{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -168,6 +179,7 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
       <p class="nav-label">Tu IRYS</p>
       <button class="nav-btn" data-view="personalize"><span class="nav-icon">✧</span>Personalizar</button>
       <button class="nav-btn" data-view="profile"><span class="nav-icon">◉</span>Mi perfil</button>
+      <button class="nav-btn" data-view="contact"><span class="nav-icon">✉</span>Datos personales y contacto</button>
       <button class="nav-btn" data-view="memory"><span class="nav-icon">◇</span>Memoria</button>
       <button class="nav-btn" data-view="devices"><span class="nav-icon">▤</span>Dispositivos vinculados</button>
       <button class="nav-btn" data-view="connections"><span class="nav-icon">⇄</span>Centro de conexiones</button>
@@ -298,6 +310,27 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
       </section>
 
 
+      <section class="view" id="contact">
+        <h2 class="section-title">Datos personales y contacto</h2>
+        <p class="hint">Administra por separado tus datos de contacto. No necesitas llenar todos los campos.</p>
+        <div class="contact-warning"><strong>Privacidad:</strong> esta primera versión guarda los datos en el almacenamiento local de este navegador, sin cifrado especializado. No introduzcas todavía tu número o correo reales. Puedes probar con datos ficticios. Esta sección no envía estos datos al servidor de IRYS.</div>
+        <div class="card">
+          <h3>Información de contacto</h3>
+          <div class="contact-grid">
+            <div class="contact-field full"><label class="field-label" for="contactEmail">Correo electrónico</label><input id="contactEmail" type="email" maxlength="254" autocomplete="off" placeholder="ejemplo@correo.com"></div>
+            <div class="contact-field"><label class="field-label" for="contactPhone">Número telefónico</label><input id="contactPhone" type="tel" maxlength="25" autocomplete="off" placeholder="Ej. +52 000 000 0000"></div>
+            <div class="contact-field"><label class="field-label" for="contactMethod">Medio de contacto preferido</label><select id="contactMethod"><option value="">Sin preferencia</option><option value="email">Correo electrónico</option><option value="phone">Teléfono</option></select></div>
+          </div>
+          <div class="contact-actions"><button type="button" class="primary" id="saveContact">Guardar datos</button><button type="button" class="danger-action" id="deleteContact">Eliminar datos</button></div>
+          <div class="contact-status" id="contactStatus" aria-live="polite"></div>
+        </div>
+        <div class="card" style="margin-top:15px">
+          <h3>Permisos de uso</h3>
+          <div class="privacy-row"><div><strong>Permitir uso local de mis datos de contacto</strong><p id="contactPermissionText">Desactivado. IRYS no tiene permiso para utilizar estos datos.</p></div><label class="switch" aria-label="Permitir uso local de datos de contacto"><input type="checkbox" id="contactPermission"><span class="switch-slider"></span></label></div>
+          <p class="privacy-note">Este control solo registra tu preferencia en este dispositivo. La integración con el chat y el envío seguro al servidor aún no están implementados. Las conexiones con Gmail, WhatsApp y Teléfono se autorizarán por separado.</p>
+        </div>
+      </section>
+
       <section class="view" id="connections">
         <h2 class="section-title">Centro de conexiones</h2>
         <p class="hint">Administra por separado las aplicaciones que IRYS podrá utilizar. Cada integración tendrá sus propios permisos.</p>
@@ -344,7 +377,7 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
         <div class="card"><h3>Estado del sistema</h3><p>Interfaz IRYS v0.7 · Núcleo IA conectado mediante Cloudflare Worker.</p></div>
       </section>
     </main>
-    <footer>IRYS v0.7 · Centro de conexiones · Perfil local · Memoria multi-chat local</footer>
+    <footer>IRYS v0.7 · Perfil y contacto local · Centro de conexiones · Memoria multi-chat local</footer>
   </div>
 </div>
 
@@ -365,7 +398,7 @@ const PROFILE_PERMISSION_KEY = "irys_profile_permission_v07";
 const IRYS_API = "https://irys-api.irys-lab.workers.dev";
 const titles = {
   chat:"Chats",projects:"Proyectos",images:"Imágenes",
-  personalize:"Personalizar",profile:"Mi perfil",
+  personalize:"Personalizar",profile:"Mi perfil",contact:"Datos personales y contacto",
   memory:"Memoria",devices:"Dispositivos vinculados",connections:"Centro de conexiones",
   settings:"Configuración"
 };
@@ -589,6 +622,42 @@ function updateProfilePermissionUI(){
     :"Desactivado. Tu perfil no se comparte con el servidor.";
 }
 
+const CONTACT_KEY = "irys_contact_v07";
+const CONTACT_PERMISSION_KEY = "irys_contact_permission_v07";
+
+function emptyContact(){return {email:"",phone:"",method:""};}
+function getContact(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(CONTACT_KEY)||"null");
+    if(!saved||typeof saved!=="object")return emptyContact();
+    return {email:typeof saved.email==="string"?saved.email:"",phone:typeof saved.phone==="string"?saved.phone:"",method:["email","phone"].includes(saved.method)?saved.method:""};
+  }catch{return emptyContact();}
+}
+function loadContactIntoForm(){
+  const data=getContact();
+  $("#contactEmail").value=data.email;
+  $("#contactPhone").value=data.phone;
+  $("#contactMethod").value=data.method;
+}
+function saveContact(showMessage=true){
+  const data={email:$("#contactEmail").value.trim(),phone:$("#contactPhone").value.trim(),method:$("#contactMethod").value};
+  if(data.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){
+    $("#contactStatus").textContent="Revisa el formato del correo electrónico.";return false;
+  }
+  if(data.phone&&!/^[+()\d\s.-]{7,25}$/.test(data.phone)){
+    $("#contactStatus").textContent="Revisa el número telefónico. Usa solo números, espacios y + ( ) . -";return false;
+  }
+  if(data.method==="email"&&!data.email){$("#contactStatus").textContent="Agrega un correo o selecciona otro medio preferido.";return false;}
+  if(data.method==="phone"&&!data.phone){$("#contactStatus").textContent="Agrega un teléfono o selecciona otro medio preferido.";return false;}
+  try{localStorage.setItem(CONTACT_KEY,JSON.stringify(data));if(showMessage)$("#contactStatus").textContent="Datos guardados en este navegador. No se enviaron al servidor.";return true;}
+  catch(error){console.error("Error guardando datos de contacto:",error);$("#contactStatus").textContent="No se pudieron guardar los datos en este navegador.";return false;}
+}
+function updateContactPermissionUI(){
+  const enabled=localStorage.getItem(CONTACT_PERMISSION_KEY)==="true";
+  $("#contactPermission").checked=enabled;
+  $("#contactPermissionText").textContent=enabled?"Activado. Preferencia local guardada; aún no habilita el envío al servidor.":"Desactivado. IRYS no tiene permiso para utilizar estos datos.";
+}
+
 function getProfileContext(){
   if(!isProfilePermissionEnabled())return "";
 
@@ -651,6 +720,21 @@ $("#profilePermission").addEventListener("change",event=>{
 
 loadProfileIntoForm();
 updateProfilePermissionUI();
+
+$("#saveContact").addEventListener("click",()=>saveContact(true));
+$("#deleteContact").addEventListener("click",()=>{
+  if(!confirm("¿Seguro que quieres eliminar los datos de contacto guardados en este navegador?"))return;
+  try{localStorage.removeItem(CONTACT_KEY);loadContactIntoForm();$("#contactStatus").textContent="Datos de contacto eliminados de este navegador.";}
+  catch(error){console.error("Error eliminando datos de contacto:",error);$("#contactStatus").textContent="No se pudieron eliminar los datos.";}
+});
+$("#contactPermission").addEventListener("change",event=>{
+  const enabled=event.target.checked;
+  if(enabled&&!confirm("¿Permites que IRYS tenga permiso local para utilizar estos datos en futuras funciones? Por ahora no se envían al servidor.")){event.target.checked=false;return;}
+  try{localStorage.setItem(CONTACT_PERMISSION_KEY,String(enabled));updateContactPermissionUI();}
+  catch(error){console.error("No se pudo guardar el permiso de contacto:",error);event.target.checked=!enabled;alert("No se pudo guardar el cambio de privacidad.");}
+});
+loadContactIntoForm();
+updateContactPermissionUI();
 
 $("#tone").value=localStorage.getItem("irys_tone")||$("#tone").value;
 $("#theme").value=localStorage.getItem("irys_theme")||"dark";
