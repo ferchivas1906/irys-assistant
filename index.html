@@ -390,8 +390,24 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
           <div class="security-actions"><button type="button" class="primary" id="saveSecuritySettings">Guardar preferencias</button></div>
           <p class="connection-notice" id="securitySettingsNotice" aria-live="polite"></p>
         </div>
+        <div class="card" style="margin-top:14px">
+          <h3>Motor de autorización — banco de pruebas</h3>
+          <p class="hint">Evalúa los permisos locales de una aplicación. Es una prueba de políticas: no conecta cuentas ni ejecuta acciones externas.</p>
+          <label for="securityTestApp">Aplicación solicitante</label>
+          <select id="securityTestApp"><option value="">Selecciona una aplicación</option></select>
+          <label for="securityTestAction">Tipo de solicitud</label>
+          <select id="securityTestAction">
+            <option value="routine">Tarea rutinaria preautorizada</option>
+            <option value="read">Consultar información</option>
+            <option value="write">Crear o modificar información</option>
+            <option value="send">Enviar un mensaje o correo</option>
+            <option value="sensitive">Acción sensible (pagos, borrados o seguridad)</option>
+          </select>
+          <div class="security-actions"><button type="button" class="primary" id="runSecurityTest">Evaluar autorización</button></div>
+          <p class="connection-notice" id="securityTestResult" aria-live="polite">Selecciona un tipo de solicitud para evaluar sus permisos.</p>
+        </div>
         <div class="card">
-          <div class="connection-toolbar"><div><h3 style="margin:0">Registro de actividad</h3><p class="hint" style="margin:3px 0 0">Registra cambios de preferencias hechos dentro de esta versión.</p></div><button type="button" class="danger-action" id="clearSecurityLog">Borrar registro</button></div>
+          <div class="connection-toolbar"><div><h3 style="margin:0">Registro de actividad</h3><p class="hint" style="margin:3px 0 0">Registra cambios de preferencias y pruebas de autorización hechas dentro de esta versión.</p></div><button type="button" class="danger-action" id="clearSecurityLog">Borrar registro</button></div>
           <div class="security-list" id="securityLogList"><p class="hint">Todavía no hay actividad registrada.</p></div>
         </div>
       </section>
@@ -565,6 +581,42 @@ $("#clearSecurityLog").addEventListener("click",()=>{
 });
 loadSecuritySettings();renderSecurityLog();
 
+/* MOTOR LOCAL DE AUTORIZACIÓN: EVALÚA PREFERENCIAS; NO EJECUTA ACCIONES EXTERNAS */
+function evaluateAuthorization(request){
+  const requestType=request&&request.type;
+  const appId=request&&request.appId;
+  const app=Array.isArray(connectionApps)?connectionApps.find(item=>item.id===appId):null;
+  if(!app)return {status:"blocked",executable:false,message:"Aplicación desconocida. Solicitud bloqueada por seguridad."};
+  if(!["routine","read","write","send","sensitive"].includes(requestType))return {status:"blocked",executable:false,message:"Tipo de solicitud desconocido. Solicitud bloqueada."};
+  if(requestType==="sensitive")return {status:"reinforced",executable:false,message:"Acción sensible: requiere confirmación reforzada. No se permite ejecución automática."};
+
+  let settings={confirmNew:true,routine:false};
+  try{const saved=JSON.parse(localStorage.getItem(SECURITY_SETTINGS_KEY)||"null");if(saved&&typeof saved==="object")settings={confirmNew:saved.confirmNew!==false,routine:saved.routine===true};}catch{}
+  const permissions=getConnectionPermissions()[appId]||{};
+  const permissionKey=requestType==="read"?"read":(requestType==="write"||requestType==="routine")?"write":"actions";
+  if(permissions[permissionKey]!==true)return {status:"blocked",executable:false,message:"No existe permiso local de "+(permissionKey==="read"?"lectura":permissionKey==="write"?"escritura":"acciones")+" para "+app.name+". Solicitud bloqueada."};
+  if(requestType==="routine"){
+    if(!settings.routine)return {status:"confirm",executable:false,message:"La ejecución rutinaria automática está desactivada. Se requiere confirmación explícita."};
+    return {status:"allowed",executable:false,message:"Preferencias permiten la tarea rutinaria para "+app.name+", pero la cuenta no está conectada y no existe un ejecutor implementado."};
+  }
+  if(requestType==="read"&&!settings.confirmNew)return {status:"allowed",executable:false,message:"Lectura permitida por preferencias para "+app.name+". La integración aún no está conectada; no se ejecutó nada."};
+  if(requestType==="read")return {status:"confirm",executable:false,message:"La lectura tiene permiso local, pero la preferencia global exige confirmar este tipo de acción."};
+  if(requestType==="write")return {status:"confirm",executable:false,message:"Escritura permitida en preferencias para "+app.name+", pero requiere confirmación antes de ejecutarse."};
+  return {status:"confirm",executable:false,message:"La acción en "+app.name+" tiene permiso configurado, pero requiere confirmación por operación."};
+}
+function loadSecurityTestApps(){
+  const select=$("#securityTestApp");if(!select||!Array.isArray(connectionApps))return;
+  select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Selecciona una aplicación";select.appendChild(first);
+  connectionApps.forEach(app=>{const option=document.createElement("option");option.value=app.id;option.textContent=app.name;select.appendChild(option);});
+}
+$("#runSecurityTest").addEventListener("click",()=>{
+  const appId=$("#securityTestApp").value;const type=$("#securityTestAction").value;
+  const result=evaluateAuthorization({appId,type});
+  const labels={allowed:"PERMITIDA POR PREFERENCIA",confirm:"REQUIERE CONFIRMACIÓN",reinforced:"REQUIERE CONFIRMACIÓN REFORZADA",blocked:"BLOQUEADA"};
+  $("#securityTestResult").textContent=labels[result.status]+" — "+result.message;
+  logSecurityEvent("Prueba de autorización: "+labels[result.status],(appId||"Sin aplicación")+" · "+type+" · "+result.message);
+});
+
 /* CENTRO DE CONEXIONES: CATÁLOGO Y PREFERENCIAS LOCALES */
 const CONNECTIONS_KEY="irys_connection_permissions_v07";
 const connectionApps=[
@@ -634,6 +686,7 @@ $("#resetConnectionPermissions").addEventListener("click",()=>{
   catch{$("#connectionNotice").textContent="No se pudieron restablecer los permisos.";}
 });
 renderConnections();
+loadSecurityTestApps();
 
 /* PERFIL PERSONAL */
 const profileFields = {
