@@ -1068,3 +1068,1160 @@ if(SpeechRecognition){
 </script>
 </body>
 </html>
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d19">
+<title>IRYS — Asistente personal v0.7</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#080d18;--sidebar:#0b1220;--panel:#101a2b;
+  --panel2:#152238;--line:#243550;--text:#edf4ff;--muted:#91a4c2;
+  --blue:#59baff;--violet:#9c83f5;--good:#7ee0b1;--danger:#ff9eaf;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 55% -20%,#1b3153 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:265px;flex:0 0 265px;background:rgba(8,14,26,.96);border-right:1px solid var(--line);padding:17px 13px;display:flex;flex-direction:column;gap:17px;z-index:10}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 7px 14px}
+.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#168bd0,#8059d9);display:grid;place-items:center;box-shadow:0 0 25px #438de744}
+.logo svg{width:25px}
+.brand h1{font-size:19px;letter-spacing:.17em;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em}
+.new-chat{width:100%;border:1px solid #3976aa;background:linear-gradient(120deg,#143c60,#292451);color:#fff;border-radius:12px;padding:11px 12px;text-align:left;font-weight:650}
+.new-chat span{font-size:18px;margin-right:8px}
+.nav-label{color:#7185a5;font-size:10px;letter-spacing:.13em;text-transform:uppercase;padding:0 10px;margin:0 0 5px}
+.nav-group{display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;border:1px solid transparent;background:transparent;color:#b8c7df;border-radius:10px;padding:9px 11px;text-align:left}
+.nav-btn:hover,.nav-btn.active{background:#17263d;border-color:#263d5c;color:#fff}
+.nav-icon{width:19px;text-align:center;color:#8fbfff;font-size:16px}
+.sidebar-spacer{flex:1}
+.sidebar-bottom{border-top:1px solid var(--line);padding-top:12px}
+.sidebar-status{font-size:11px;color:var(--good);padding:7px 10px}
+.main-area{min-width:0;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 25px;border-bottom:1px solid rgba(36,53,80,.8);background:rgba(8,13,24,.45);backdrop-filter:blur(14px)}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.topbar-title{font-size:14px;font-weight:650}
+.topbar-sub{font-size:11px;color:var(--muted)}
+.menu-toggle{display:none;border:1px solid var(--line);background:var(--panel);color:white;border-radius:9px;padding:7px 10px}
+.status{font-size:11px;color:var(--good);border:1px solid #285d4a;background:#10291f;padding:6px 10px;border-radius:20px;white-space:nowrap}
+.content{width:100%;max-width:1100px;margin:0 auto;padding:27px 30px 35px;flex:1;min-height:0}
+.view{display:none;min-height:100%}
+.view.active{display:flex;flex-direction:column}
+.chat-view{height:calc(100vh - 92px)}
+.welcome{text-align:center;margin:22px auto 22px;max-width:560px}
+.orb{width:78px;height:78px;margin:0 auto 13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7e7ff,#3f9cdd 28%,#433c9e 65%,#16172f 80%);box-shadow:0 0 45px #479eff55,inset 0 0 20px #d7f1ff66;position:relative}
+.orb:after{content:"";position:absolute;inset:18px;border:2px solid #d9f4ff99;border-radius:50%;transform:rotate(35deg) scaleX(.62)}
+.welcome h2{font-size:25px;margin:0 0 6px}.welcome p{color:var(--muted);margin:0}
+.chat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.chat-name{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-search{max-width:220px;padding:8px 10px;font-size:12px}
+.chat{display:flex;flex-direction:column;gap:12px;flex:1;min-height:150px;overflow:auto;padding:12px 3px 18px}
+.msg{max-width:82%;padding:12px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:linear-gradient(135deg,#155c91,#5141a2);border-bottom-right-radius:5px}
+.composer{display:flex;gap:9px;padding-top:13px;border-top:1px solid var(--line)}
+.voice-btn{border:1px solid var(--line);background:#17243a;color:var(--text);border-radius:13px;padding:0 13px}
+.voice-btn.active{border-color:var(--blue);background:#183b5a}
+input,textarea,select{width:100%;background:#0d1525;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 13px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+button.primary{border:0;border-radius:12px;background:linear-gradient(135deg,#168bd0,#7058d8);color:white;font-weight:650;padding:10px 18px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.voice-settings{display:flex;gap:13px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
+.voice-settings label{display:flex;align-items:center;gap:6px;margin:0}
+.voice-settings select{width:auto;padding:5px 8px;font-size:12px}
+.section-title{font-size:23px;margin:0 0 5px}.hint{color:var(--muted);margin:0 0 20px}
+.card{background:linear-gradient(145deg,#111c2e,#0e1727);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:13px}
+.card h3{margin:0 0 6px;font-size:15px}.card p{margin:0;color:var(--muted);font-size:13px}
+.memory-form{display:flex;gap:8px;margin:13px 0 0}
+.memory-list{display:flex;flex-direction:column;gap:8px}
+.memory-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:#0d1525;border:1px solid var(--line);padding:11px;border-radius:12px}
+.memory-item span{overflow-wrap:anywhere}
+.delete{border:1px solid #70404b;background:#321b27;color:#ffb7c4;border-radius:9px;padding:5px 9px}
+label.field-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+.placeholder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.placeholder-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;min-height:145px}
+.placeholder-card .big-icon{font-size:24px;margin-bottom:10px;color:#8fcaff}
+.placeholder-card h3{font-size:15px;margin:0 0 5px}.placeholder-card p{font-size:12px;color:var(--muted);margin:0}
+.pill{display:inline-block;margin-top:12px;border:1px solid #43506a;border-radius:20px;padding:3px 8px;color:#b9c8df;font-size:10px}
+footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
+.overlay{display:none}
+.call-screen{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 38%,#142c50 0,#090d19 52%);display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.call-screen.open{display:flex}
+.call-top{width:100%;display:flex;justify-content:space-between;align-items:center;color:#a9bddc;font-size:13px}
+.call-center{display:flex;flex-direction:column;align-items:center;gap:18px}
+.call-orb{width:min(58vw,230px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 34% 28%,#e0f8ff 0,#78d6ff 12%,#2687d5 30%,#3947a5 58%,#171c46 76%);box-shadow:0 0 35px #4caeff99,0 0 90px #6555d966,inset 0 0 32px #d8f4ff88;animation:float 4s ease-in-out infinite}
+.call-orb:before,.call-orb:after{content:"";position:absolute;inset:-13px;border:1px solid #8ad8ff99;border-radius:50%;transform:scaleY(.43) rotate(-24deg);animation:ring 7s linear infinite}
+.call-orb:after{inset:8px;border-color:#d7baff88;transform:scaleY(.68) rotate(52deg);animation-direction:reverse}
+.call-screen.listening .call-orb{animation:pulse 1.15s ease-in-out infinite}
+.call-screen.speaking .call-orb{animation:pulse .7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px) scale(1.025)}}@keyframes pulse{50%{transform:scale(1.075);filter:brightness(1.2)}}@keyframes ring{to{rotate:360deg}}
+.call-title{font-size:25px;margin:0}.call-state{color:#a9bddc;font-size:14px;min-height:22px;max-width:90vw}
+.call-controls{display:flex;align-items:center;justify-content:center;gap:18px}
+.call-control{width:58px;height:58px;border:1px solid #49658c;border-radius:50%;background:#172945;color:white;font-size:21px}
+.call-control.primary-call{background:linear-gradient(135deg,#168bd0,#7058d8);border:0;width:68px;height:68px}
+.call-control.end-call{background:#8f3148;border:0}
+.call-note{color:#7185a5;font-size:11px;max-width:440px;margin-top:15px}
+
+/* MI PERFIL */
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.profile-field.full{grid-column:1/-1}
+.profile-field textarea{min-height:90px;resize:vertical}
+.profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.profile-actions button{min-height:42px}
+.profile-status{font-size:12px;color:var(--good);margin-top:10px;min-height:18px}
+.privacy-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:15px;padding:13px;background:#0d1525;border:1px solid var(--line);border-radius:12px}
+.privacy-row p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.switch{position:relative;display:inline-block;flex:0 0 48px;width:48px;height:27px}
+.switch input{opacity:0;width:0;height:0}
+.switch-slider{position:absolute;inset:0;cursor:pointer;background:#34435b;border-radius:30px;transition:.2s}
+.switch-slider:before{content:"";position:absolute;width:19px;height:19px;left:4px;top:4px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.switch-slider{background:#168bd0}
+.switch input:checked+.switch-slider:before{transform:translateX(21px)}
+.privacy-note{font-size:12px;color:var(--muted);margin-top:12px}
+.danger-action{border:1px solid #70404b;background:#321b27;color:#ffb7c4;border-radius:12px;padding:10px 15px}
+
+/* CENTRO DE CONEXIONES */
+.connection-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+.connection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.connection-card{background:linear-gradient(145deg,#111c2e,#0e1727);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}
+.connection-card-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.connection-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#1a2d49;color:#b9ddff;font-size:19px;flex:0 0 40px}
+.connection-card h3{font-size:14px;margin:0 0 2px}.connection-category{font-size:11px;color:var(--muted)}
+.connection-state{display:inline-block;font-size:10px;border:1px solid #43506a;border-radius:20px;padding:3px 8px;color:#b9c8df;margin:3px 0 10px}
+.connection-card button{width:100%;border:1px solid #3976aa;background:#14304b;color:#eaf6ff;border-radius:10px;padding:8px 10px}
+.connection-detail{margin-top:16px;border:1px solid #3976aa;background:#0e1b2d;border-radius:15px;padding:17px}
+.permission-option{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.permission-option:last-of-type{border-bottom:0}
+.permission-option strong{display:block;font-size:13px}.permission-option small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.permission-option input{width:20px;height:20px;flex:0 0 20px;accent-color:#168bd0}
+.connection-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.connection-notice{font-size:12px;color:var(--good);min-height:18px;margin-top:10px}
+.connection-warning{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:760px){.connection-grid{grid-template-columns:1fr}}
+
+@media(max-width:760px){
+ .sidebar{position:fixed;inset:0 auto 0 0;width:min(285px,84vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:15px 0 50px #0008}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:9}
+ .menu-toggle{display:inline-block}.topbar{padding:0 14px}.content{padding:20px 15px 25px}
+ .chat-view{height:calc(100vh - 80px)}.welcome{margin:12px auto 18px}.welcome h2{font-size:22px}
+ .msg{max-width:90%}.placeholder-grid{grid-template-columns:1fr}
+ .chat-search{max-width:145px}
+ .profile-grid{grid-template-columns:1fr}
+ .profile-field.full{grid-column:auto}
+ .privacy-row{align-items:flex-start}
+}
+@media(min-width:761px){.sidebar{position:sticky;top:0;height:100vh}}
+
+/* CENTRO DE SEGURIDAD */
+.security-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.security-stat{background:#0d1525;border:1px solid var(--line);border-radius:13px;padding:14px}
+.security-stat strong{display:block;font-size:20px;color:#b9ddff}
+.security-stat span{font-size:11px;color:var(--muted)}
+.security-list{display:flex;flex-direction:column;gap:8px}
+.security-log{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:#0d1525;border:1px solid var(--line);border-radius:11px;padding:11px}
+.security-log strong{display:block;font-size:12px}.security-log small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.security-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.security-note{border:1px solid #765c2e;background:#2a2418;color:#f5d99c;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin:12px 0}
+.security-toggle{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.security-toggle:last-child{border-bottom:0}
+.security-toggle strong{display:block;font-size:13px}.security-toggle small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.security-toggle input{width:20px;height:20px;flex:0 0 20px;accent-color:#168bd0}
+@media(max-width:600px){.security-grid{grid-template-columns:1fr}}
+
+/* DATOS PERSONALES Y CONTACTO */
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
+.contact-field{min-width:0;margin-top:12px}
+.contact-field.full{grid-column:1/-1}
+.contact-field input,.contact-field select{width:100%;box-sizing:border-box}
+.contact-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.contact-status{font-size:12px;color:var(--good);margin-top:10px;min-height:18px}
+.contact-warning{border:1px solid #765c2e;background:#2a2418;color:#f5d99c;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin:12px 0}
+@media(max-width:600px){.contact-grid{grid-template-columns:1fr}.contact-field.full{grid-column:auto}}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 16C8 7 24 7 28 16C24 25 8 25 4 16Z" stroke="white" stroke-width="1.8"/><circle cx="16" cy="16" r="5" stroke="white" stroke-width="1.8"/><circle cx="16" cy="16" r="2" fill="white"/></svg></div>
+      <div><h1>IRYS</h1><small>ASISTENTE PERSONAL</small></div>
+    </div>
+    <button class="new-chat" id="newChatBtn"><span>＋</span>Nuevo chat</button>
+    <div class="nav-group">
+      <p class="nav-label">Espacio de trabajo</p>
+      <button class="nav-btn active" data-view="chat"><span class="nav-icon">◷</span>Chats</button>
+      <button class="nav-btn" data-view="projects"><span class="nav-icon">▣</span>Proyectos</button>
+      <button class="nav-btn" data-view="images"><span class="nav-icon">▧</span>Imágenes</button>
+    </div>
+    <div class="nav-group">
+      <p class="nav-label">Tu IRYS</p>
+      <button class="nav-btn" data-view="personalize"><span class="nav-icon">✧</span>Personalizar</button>
+      <button class="nav-btn" data-view="profile"><span class="nav-icon">◉</span>Mi perfil</button>
+      <button class="nav-btn" data-view="contact"><span class="nav-icon">✉</span>Datos personales y contacto</button>
+      <button class="nav-btn" data-view="memory"><span class="nav-icon">◇</span>Memoria</button>
+      <button class="nav-btn" data-view="devices"><span class="nav-icon">▤</span>Dispositivos vinculados</button>
+      <button class="nav-btn" data-view="connections"><span class="nav-icon">⇄</span>Centro de conexiones</button>
+      <button class="nav-btn" data-view="security"><span class="nav-icon">▣</span>Centro de seguridad</button>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-bottom">
+      <button class="nav-btn" data-view="settings"><span class="nav-icon">⚙</span>Configuración</button>
+      <div class="sidebar-status">● Núcleo conectado</div>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+        <div><div class="topbar-title" id="topbarTitle">Chats</div><div class="topbar-sub">Tu espacio personal de inteligencia</div></div>
+      </div>
+      <div class="status">● SISTEMA CONECTADO</div>
+    </header>
+    <main class="content">
+      <section class="view chat-view active" id="chat">
+        <div class="welcome"><div class="orb"></div><h2>Hola. Soy IRYS.</h2><p>Tu espacio personal para pensar, aprender y organizarte.</p></div>
+        <div class="chat-toolbar">
+          <div class="chat-name" id="activeChatTitle">Nueva conversación</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" id="openCall" class="voice-btn" style="padding:8px 11px;white-space:nowrap">◉ Llamada</button>
+            <input class="chat-search" id="chatSearch" placeholder="Buscar chats…" aria-label="Buscar chats">
+          </div>
+        </div>
+        <div class="chat" id="messages" aria-live="polite"></div>
+        <form class="composer" id="chatForm">
+          <button class="voice-btn" id="micBtn" type="button" aria-label="Dictar mensaje" title="Dictar mensaje">🎙</button>
+          <input id="messageInput" autocomplete="off" placeholder="Escribe o dicta un mensaje…" aria-label="Mensaje">
+          <button class="primary" type="submit" id="sendBtn">Enviar</button>
+        </form>
+        <div class="voice-settings">
+          <label><input id="speakToggle" type="checkbox" checked style="width:auto"> Leer respuestas</label>
+          <label for="voiceRate">Velocidad</label>
+          <select id="voiceRate"><option value="0.85">Lenta</option><option value="1" selected>Normal</option><option value="1.1">Rápida</option></select>
+          <span id="voiceStatus">Voz Mayte de Inworld</span>
+        </div>
+      </section>
+
+      <section class="view" id="projects">
+        <h2 class="section-title">Proyectos</h2><p class="hint">Espacios para organizar conversaciones y trabajos por objetivo.</p>
+        <div class="card"><h3>Próximamente</h3><p>Aquí podrás agrupar chats, instrucciones y archivos en espacios independientes. La estructura visual está lista; todavía no se crean ni guardan proyectos.</p></div>
+      </section>
+      <section class="view" id="images">
+        <h2 class="section-title">Imágenes</h2><p class="hint">Un espacio para las futuras herramientas visuales de IRYS.</p>
+        <div class="card"><h3>Generación y biblioteca visual</h3><p>Esta sección queda preparada para conectar un servicio de generación de imágenes. Todavía no genera ni almacena imágenes.</p></div>
+      </section>
+      <section class="view" id="personalize">
+        <h2 class="section-title">Personalizar IRYS</h2><p class="hint">Ajusta cómo se presenta y cómo se comunica tu asistente.</p>
+        <div class="card"><h3>Estilo de respuesta</h3><label class="field-label" for="tone">Tono preferido</label><select id="tone"><option>Directa, inteligente y con humor</option><option>Formal y analítica</option><option>Amigable y conversadora</option></select></div>
+        <div class="card"><h3>Voz</h3><p>IRYS utiliza Mayte de Inworld para generar respuestas habladas en español.</p></div>
+      </section>
+
+      <!-- NUEVO MODULO: MI PERFIL -->
+      <section class="view" id="profile">
+        <h2 class="section-title">Mi perfil</h2>
+        <p class="hint">Tú decides qué información conoce IRYS. Todos los campos son opcionales.</p>
+
+        <div class="card">
+          <h3>Información personal</h3>
+          <p>Agrega solamente los datos que quieras guardar en este dispositivo.</p>
+          <div class="profile-grid">
+            <div class="profile-field">
+              <label class="field-label" for="profileName">Nombre o apodo</label>
+              <input id="profileName" maxlength="60" placeholder="¿Cómo quieres que te llame?">
+            </div>
+            <div class="profile-field">
+              <label class="field-label" for="profileAge">Edad</label>
+              <input id="profileAge" type="number" min="1" max="120" placeholder="Opcional">
+            </div>
+            <div class="profile-field full">
+              <label class="field-label" for="profileOccupation">Ocupación o actividad</label>
+              <input id="profileOccupation" maxlength="100" placeholder="Ej. Estudiante, diseñador...">
+            </div>
+            <div class="profile-field full">
+              <label class="field-label" for="profileAbout">Sobre mí</label>
+              <textarea id="profileAbout" maxlength="1000" placeholder="Cuéntale a IRYS un poco sobre ti..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Gustos e intereses</h3>
+          <p>Actividades, temas, entretenimiento y cosas que te interesan.</p>
+          <label class="field-label" for="profileInterests">Mis intereses</label>
+          <textarea id="profileInterests" maxlength="1200" placeholder="Ej. Tecnología, videojuegos, música, deportes..."></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Preferencias</h3>
+          <p>Cómo te gusta recibir ayuda y comunicarte.</p>
+          <label class="field-label" for="profilePreferences">Mis preferencias</label>
+          <textarea id="profilePreferences" maxlength="1200" placeholder="Ej. Prefiero explicaciones claras, ejemplos y pasos detallados..."></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Objetivos y proyectos</h3>
+          <p>Metas o proyectos que quieras tener presentes.</p>
+          <label class="field-label" for="profileGoals">Mis objetivos</label>
+          <textarea id="profileGoals" maxlength="1200" placeholder="Ej. Aprender programación, desarrollar IRYS..."></textarea>
+        </div>
+
+        <div class="profile-actions">
+          <button type="button" class="primary" id="saveProfile">Guardar perfil</button>
+          <button type="button" class="danger-action" id="deleteProfile">Eliminar perfil</button>
+        </div>
+        <div class="profile-status" id="profileStatus" aria-live="polite"></div>
+
+        <div class="card" style="margin-top:15px">
+          <h3>Privacidad y uso del perfil</h3>
+          <p>Por defecto, tu perfil permanece en este dispositivo y no se envía al servidor.</p>
+          <div class="privacy-row">
+            <div>
+              <strong>Permitir que IRYS utilice mi perfil</strong>
+              <p id="profilePermissionText">Desactivado. Tu perfil no se comparte con el servidor.</p>
+            </div>
+            <label class="switch" aria-label="Permitir uso del perfil">
+              <input type="checkbox" id="profilePermission">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <p class="privacy-note">Al activarlo, los datos del perfil se incluirán como contexto en las solicitudes de chat y llamada enviadas al servidor de IRYS. Puedes desactivarlo cuando quieras. No guardes contraseñas, domicilios ni datos financieros aquí.</p>
+        </div>
+      </section>
+
+
+      <section class="view" id="contact">
+        <h2 class="section-title">Datos personales y contacto</h2>
+        <p class="hint">Administra por separado tus datos de contacto. No necesitas llenar todos los campos.</p>
+        <div class="contact-warning"><strong>Privacidad:</strong> esta primera versión guarda los datos en el almacenamiento local de este navegador, sin cifrado especializado. No introduzcas todavía tu número o correo reales. Puedes probar con datos ficticios. Esta sección no envía estos datos al servidor de IRYS.</div>
+        <div class="card">
+          <h3>Información de contacto</h3>
+          <div class="contact-grid">
+            <div class="contact-field full"><label class="field-label" for="contactEmail">Correo electrónico</label><input id="contactEmail" type="email" maxlength="254" autocomplete="off" placeholder="ejemplo@correo.com"></div>
+            <div class="contact-field"><label class="field-label" for="contactPhone">Número telefónico</label><input id="contactPhone" type="tel" maxlength="25" autocomplete="off" placeholder="Ej. +52 000 000 0000"></div>
+            <div class="contact-field"><label class="field-label" for="contactMethod">Medio de contacto preferido</label><select id="contactMethod"><option value="">Sin preferencia</option><option value="email">Correo electrónico</option><option value="phone">Teléfono</option></select></div>
+          </div>
+          <div class="contact-actions"><button type="button" class="primary" id="saveContact">Guardar datos</button><button type="button" class="danger-action" id="deleteContact">Eliminar datos</button></div>
+          <div class="contact-status" id="contactStatus" aria-live="polite"></div>
+        </div>
+        <div class="card" style="margin-top:15px">
+          <h3>Permisos de uso</h3>
+          <div class="privacy-row"><div><strong>Permitir uso local de mis datos de contacto</strong><p id="contactPermissionText">Desactivado. IRYS no tiene permiso para utilizar estos datos.</p></div><label class="switch" aria-label="Permitir uso local de datos de contacto"><input type="checkbox" id="contactPermission"><span class="switch-slider"></span></label></div>
+          <p class="privacy-note">Este control solo registra tu preferencia en este dispositivo. La integración con el chat y el envío seguro al servidor aún no están implementados. Las conexiones con Gmail, WhatsApp y Teléfono se autorizarán por separado.</p>
+        </div>
+      </section>
+
+      <section class="view" id="connections">
+        <h2 class="section-title">Centro de conexiones</h2>
+        <p class="hint">Administra por separado las aplicaciones que IRYS podrá utilizar. Cada integración tendrá sus propios permisos.</p>
+        <div class="card">
+          <h3>Estado de las integraciones</h3>
+          <p>Este catálogo y su configuración de permisos son locales. Las conexiones reales con las cuentas todavía deben implementarse y autorizarse una por una.</p>
+        </div>
+        <div class="connection-toolbar">
+          <strong id="connectionCount">19 aplicaciones · 0 conectadas</strong>
+          <span class="pill">Conexiones independientes</span>
+        </div>
+        <div class="connection-grid" id="connectionGrid"></div>
+        <div class="connection-detail" id="connectionDetail" hidden>
+          <div class="connection-toolbar">
+            <div><h3 id="connectionDetailTitle" style="margin:0">Permisos</h3><p id="connectionDetailDescription" class="hint" style="margin:3px 0 0">Configura el acceso de esta aplicación.</p></div>
+            <button type="button" class="voice-btn" id="closeConnectionDetail">Cerrar</button>
+          </div>
+          <div class="permission-option"><div><strong id="readPermissionTitle">Consultar información</strong><small id="readPermissionDescription">Permite leer información autorizada.</small></div><input type="checkbox" id="permissionRead" aria-label="Permitir lectura"></div>
+          <div class="permission-option"><div><strong id="writePermissionTitle">Crear o modificar</strong><small id="writePermissionDescription">Permite crear o modificar información.</small></div><input type="checkbox" id="permissionWrite" aria-label="Permitir escritura"></div>
+          <div class="permission-option"><div><strong id="actionPermissionTitle">Ejecutar acciones</strong><small id="actionPermissionDescription">Las acciones sensibles seguirán requiriendo confirmación.</small></div><input type="checkbox" id="permissionActions" aria-label="Permitir acciones"></div>
+          <div class="connection-detail-actions"><button type="button" class="primary" id="saveConnectionPermissions">Guardar permisos</button><button type="button" class="danger-action" id="resetConnectionPermissions">Restablecer permisos</button></div>
+          <p class="connection-warning">Importante: guardar estas opciones solo registra tus preferencias en este dispositivo. No conecta la cuenta ni concede permisos reales a la aplicación. Las acciones nuevas y sensibles deberán confirmarse cuando la integración esté implementada.</p>
+          <div class="connection-notice" id="connectionNotice" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="view" id="security">
+        <h2 class="section-title">Centro de seguridad</h2>
+        <p class="hint">Consulta las preferencias de autorización y los cambios registrados en este dispositivo.</p>
+        <div class="security-note"><strong>Estado actual:</strong> estos controles guardan preferencias localmente. Todavía no aplican bloqueos reales al servidor ni a las aplicaciones conectadas. No introduzcas contraseñas, claves ni datos bancarios en IRYS.</div>
+        <div class="security-grid">
+          <div class="security-stat"><strong id="securityAppsCount">19</strong><span>Aplicaciones en catálogo</span></div>
+          <div class="security-stat"><strong id="securityEventsCount">0</strong><span>Cambios registrados localmente</span></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>Reglas de autorización previstas</h3>
+          <div class="security-toggle"><div><strong>Confirmar cada tipo de acción nueva</strong><small>Preferencia para futuras integraciones.</small></div><input type="checkbox" id="securityConfirmNew" checked></div>
+          <div class="security-toggle"><div><strong>Permitir tareas rutinarias preautorizadas</strong><small>Desactivado por defecto; requerirá integraciones reales.</small></div><input type="checkbox" id="securityRoutine"></div>
+          <div class="security-toggle"><div><strong>Confirmación reforzada para acciones sensibles</strong><small>Siempre debe permanecer activa.</small></div><input type="checkbox" id="securitySensitive" checked disabled></div>
+          <div class="security-actions"><button type="button" class="primary" id="saveSecuritySettings">Guardar preferencias</button></div>
+          <p class="connection-notice" id="securitySettingsNotice" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <div class="connection-toolbar"><div><h3 style="margin:0">Registro de actividad</h3><p class="hint" style="margin:3px 0 0">Registra cambios de preferencias hechos dentro de esta versión.</p></div><button type="button" class="danger-action" id="clearSecurityLog">Borrar registro</button></div>
+          <div class="security-list" id="securityLogList"><p class="hint">Todavía no hay actividad registrada.</p></div>
+        </div>
+      </section>
+
+      <section class="view" id="memory">
+        <h2 class="section-title">Memoria de IRYS</h2><p class="hint">Recuerdos guardados localmente en este navegador y dispositivo.</p>
+        <div class="card"><h3>Agregar un recuerdo</h3><p>Guarda preferencias o datos útiles. No agregues contraseñas ni información privada.</p><form class="memory-form" id="memoryForm"><input id="memoryInput" placeholder="Ej. Prefiero respuestas breves…" aria-label="Nuevo recuerdo"><button class="primary" type="submit">Guardar</button></form></div>
+        <div class="memory-list" id="memoryList"></div>
+      </section>
+      <section class="view" id="devices">
+        <h2 class="section-title">Dispositivos vinculados</h2><p class="hint">El centro de control de tu futuro ecosistema IRYS.</p>
+        <div class="placeholder-grid">
+          <div class="placeholder-card"><div class="big-icon">▣</div><h3>Televisiones</h3><p>Conexión con televisiones compatibles, cuando implementemos un método seguro de vinculación.</p><span class="pill">En planificación</span></div>
+          <div class="placeholder-card"><div class="big-icon">☼</div><h3>Iluminación</h3><p>Control de luces y grupos de iluminación compatibles.</p><span class="pill">En planificación</span></div>
+          <div class="placeholder-card"><div class="big-icon">⌂</div><h3>Casa inteligente</h3><p>Automatizaciones con permisos y confirmación para acciones importantes.</p><span class="pill">En planificación</span></div>
+        </div>
+      </section>
+      <section class="view" id="settings">
+        <h2 class="section-title">Configuración</h2><p class="hint">Preferencias generales de esta instalación.</p>
+        <div class="card"><h3>Tema visual</h3><label class="field-label" for="theme">Apariencia</label><select id="theme"><option value="dark">Oscuro tecnológico</option><option value="blue">Azul profundo</option></select></div>
+        <div class="card"><h3>Privacidad y almacenamiento</h3><p>Los chats, recuerdos y perfil se guardan en el almacenamiento local del navegador. Los mensajes enviados al chat se transmiten al servidor de IRYS para generar respuestas. El audio se solicita a Inworld mediante el servidor de IRYS.</p></div>
+        <div class="card"><h3>Estado del sistema</h3><p>Interfaz IRYS v0.7 · Núcleo IA conectado mediante Cloudflare Worker.</p></div>
+      </section>
+    </main>
+    <footer>IRYS v0.7 · Perfil y contacto local · Centro de conexiones · Memoria multi-chat local</footer>
+  </div>
+</div>
+
+<div class="call-screen" id="callScreen" role="dialog" aria-modal="true" aria-label="Llamada de voz con IRYS">
+  <div class="call-top"><span>IRYS / CONEXIÓN DE VOZ</span><button type="button" id="closeCall" class="call-control" aria-label="Cerrar llamada" style="width:42px;height:42px;font-size:17px">✕</button></div>
+  <div class="call-center"><div class="call-orb" aria-hidden="true"></div><h2 class="call-title">IRYS</h2><div class="call-state" id="callState">Conexión de voz lista.</div></div>
+  <div><div class="call-controls"><button type="button" class="call-control" id="callMute" aria-label="Silenciar voz">🔊</button><button type="button" class="call-control primary-call" id="callTalk" aria-label="Iniciar escucha">🎙</button><button type="button" class="call-control end-call" id="endCall" aria-label="Finalizar llamada">☎</button></div><p class="call-note">La conversación de voz se mantiene separada del historial de chats. Pulsa el micrófono para hablar; IRYS responderá con Mayte.</p></div>
+</div>
+
+<script>
+const $ = selector => document.querySelector(selector);
+const messages = $("#messages");
+const CHAT_KEY = "irys_chats";
+const ACTIVE_KEY = "irys_active_chat";
+const MEMORY_KEY = "irys_memories";
+const PROFILE_KEY = "irys_profile_v07";
+const PROFILE_PERMISSION_KEY = "irys_profile_permission_v07";
+const IRYS_API = "https://irys-api.irys-lab.workers.dev";
+const titles = {
+  chat:"Chats",projects:"Proyectos",images:"Imágenes",
+  personalize:"Personalizar",profile:"Mi perfil",contact:"Datos personales y contacto",
+  memory:"Memoria",devices:"Dispositivos vinculados",connections:"Centro de conexiones",security:"Centro de seguridad",
+  settings:"Configuración"
+};
+
+function showView(id){
+  document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id===id));
+  document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>btn.classList.toggle("active",btn.dataset.view===id));
+  $("#topbarTitle").textContent=titles[id]||"IRYS";
+  closeSidebar();
+}
+document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+function openSidebar(){$("#sidebar").classList.add("open");$("#overlay").classList.add("show")}
+function closeSidebar(){$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show")}
+$("#menuToggle").addEventListener("click",openSidebar);
+$("#overlay").addEventListener("click",closeSidebar);
+
+function addMessage(text,kind){
+  const div=document.createElement("div");div.className="msg "+kind;div.textContent=text;
+  messages.appendChild(div);messages.scrollTop=messages.scrollHeight;return div;
+}
+function loadChats(){
+  try{const data=JSON.parse(localStorage.getItem(CHAT_KEY)||"[]");return Array.isArray(data)?data:[]}catch{return []}
+}
+let irysChats=loadChats().filter(chat=>chat&&typeof chat.id==="string"&&Array.isArray(chat.messages));
+let activeChatId=localStorage.getItem(ACTIVE_KEY);
+if(!irysChats.length){const first={id:String(Date.now()),title:"Mi primer chat",messages:[]};irysChats.push(first);activeChatId=first.id}
+if(!irysChats.some(chat=>chat.id===activeChatId))activeChatId=irysChats[0].id;
+function saveChats(){
+  try{localStorage.setItem(CHAT_KEY,JSON.stringify(irysChats));localStorage.setItem(ACTIVE_KEY,activeChatId)}
+  catch(error){console.error("No se pudieron guardar los chats:",error);alert("No se pudieron guardar los chats. El almacenamiento del navegador podría estar lleno.")}
+}
+function renderChatList(){
+  const list=$("#chatSearchResults");if(!list)return;
+  list.replaceChildren();
+  const query=($("#chatSearch")?.value||"").trim().toLowerCase();
+  irysChats.filter(chat=>!query||chat.title.toLowerCase().includes(query)).forEach(chat=>{
+    const button=document.createElement("button");button.type="button";button.textContent=chat.title;
+    button.className="nav-btn"+(chat.id===activeChatId?" active":"");
+    button.style.margin="2px 0";
+    button.addEventListener("click",()=>{activeChatId=chat.id;saveChats();renderChatList();renderActiveChat();showView("chat")});
+    list.appendChild(button);
+  });
+}
+function renderActiveChat(){
+  const chat=irysChats.find(item=>item.id===activeChatId);if(!chat)return;
+  $("#activeChatTitle").textContent=chat.title;messages.replaceChildren();
+  if(!chat.messages.length){addMessage("Nueva conversación. ¿En qué puedo ayudarte?","bot");return}
+  chat.messages.forEach(item=>addMessage(item.content,item.role==="user"?"user":"bot"));
+}
+function createChat(){
+  const chat={id:String(Date.now())+Math.random().toString(36).slice(2),title:"Nuevo chat",messages:[]};
+  irysChats.unshift(chat);activeChatId=chat.id;saveChats();renderChatList();renderActiveChat();showView("chat");
+}
+$("#newChatBtn").addEventListener("click",createChat);
+$("#chatSearch").addEventListener("input",renderChatList);
+
+const chatNavGroup=document.createElement("div");
+chatNavGroup.className="nav-group";
+chatNavGroup.innerHTML='<p class="nav-label">Recientes</p><div id="chatSearchResults"></div>';
+const newChatButton=$("#newChatBtn");
+newChatButton.insertAdjacentElement("afterend",chatNavGroup);
+
+function getMemories(){try{const data=JSON.parse(localStorage.getItem(MEMORY_KEY)||"[]");return Array.isArray(data)?data.filter(x=>typeof x==="string"):[]}catch{return []}}
+function renderMemories(){
+  const list=$("#memoryList");list.replaceChildren();const items=getMemories();
+  if(!items.length){const p=document.createElement("p");p.className="hint";p.textContent="Aún no hay recuerdos guardados.";list.appendChild(p);return}
+  items.forEach((item,index)=>{
+    const row=document.createElement("div");row.className="memory-item";
+    const span=document.createElement("span");span.textContent=item;
+    const del=document.createElement("button");del.className="delete";del.textContent="Eliminar";
+    del.addEventListener("click",()=>{const data=getMemories();data.splice(index,1);localStorage.setItem(MEMORY_KEY,JSON.stringify(data));renderMemories()});
+    row.append(span,del);list.appendChild(row);
+  });
+}
+$("#memoryForm").addEventListener("submit",event=>{
+  event.preventDefault();const input=$("#memoryInput");const value=input.value.trim();if(!value)return;
+  const data=getMemories();data.push(value);localStorage.setItem(MEMORY_KEY,JSON.stringify(data));input.value="";renderMemories();
+});
+
+
+/* REGISTRO LOCAL Y PREFERENCIAS DE SEGURIDAD */
+const SECURITY_LOG_KEY="irys_security_log_v07";
+const SECURITY_SETTINGS_KEY="irys_security_settings_v07";
+function getSecurityLog(){
+  try{const value=JSON.parse(localStorage.getItem(SECURITY_LOG_KEY)||"[]");return Array.isArray(value)?value:[];}catch{return [];}
+}
+function logSecurityEvent(title,detail){
+  try{
+    const log=getSecurityLog();
+    log.unshift({title:String(title),detail:String(detail),time:new Date().toISOString()});
+    localStorage.setItem(SECURITY_LOG_KEY,JSON.stringify(log.slice(0,100)));
+    renderSecurityLog();
+  }catch(error){console.warn("No se pudo registrar la actividad local:",error);}
+}
+function renderSecurityLog(){
+  const list=$("#securityLogList");if(!list)return;
+  const log=getSecurityLog();
+  $("#securityEventsCount").textContent=String(log.length);
+  list.replaceChildren();
+  if(!log.length){const empty=document.createElement("p");empty.className="hint";empty.textContent="Todavía no hay actividad registrada.";list.appendChild(empty);return;}
+  log.forEach(item=>{
+    const row=document.createElement("div");row.className="security-log";
+    const content=document.createElement("div");const title=document.createElement("strong");title.textContent=item.title;
+    const detail=document.createElement("small");detail.textContent=item.detail;
+    const time=document.createElement("small");
+    const date=new Date(item.time);time.textContent=Number.isNaN(date.getTime())?"Fecha no disponible":date.toLocaleString("es-MX");
+    content.append(title,detail,time);row.appendChild(content);list.appendChild(row);
+  });
+}
+function loadSecuritySettings(){
+  let settings={confirmNew:true,routine:false};
+  try{const saved=JSON.parse(localStorage.getItem(SECURITY_SETTINGS_KEY)||"null");if(saved&&typeof saved==="object")settings={confirmNew:saved.confirmNew!==false,routine:saved.routine===true};}catch{}
+  $("#securityConfirmNew").checked=settings.confirmNew;
+  $("#securityRoutine").checked=settings.routine;
+  $("#securityAppsCount").textContent="19";
+}
+$("#saveSecuritySettings").addEventListener("click",()=>{
+  const settings={confirmNew:$("#securityConfirmNew").checked,routine:$("#securityRoutine").checked,sensitive:true};
+  try{localStorage.setItem(SECURITY_SETTINGS_KEY,JSON.stringify(settings));$("#securitySettingsNotice").textContent="Preferencias guardadas en este dispositivo; todavía no controlan acciones reales.";logSecurityEvent("Preferencias de seguridad actualizadas","Se guardaron las reglas locales de autorización.");}
+  catch{$("#securitySettingsNotice").textContent="No se pudieron guardar las preferencias.";}
+});
+$("#clearSecurityLog").addEventListener("click",()=>{
+  if(!confirm("¿Borrar el registro local de actividad de IRYS?"))return;
+  try{localStorage.removeItem(SECURITY_LOG_KEY);renderSecurityLog();}catch{alert("No se pudo borrar el registro.");}
+});
+loadSecuritySettings();renderSecurityLog();
+
+/* CENTRO DE CONEXIONES: CATÁLOGO Y PREFERENCIAS LOCALES */
+const CONNECTIONS_KEY="irys_connection_permissions_v07";
+const connectionApps=[
+  {id:"gmail",name:"Gmail",category:"Correo",icon:"✉",read:"Leer correos autorizados",write:"Preparar borradores",actions:"Enviar, responder o archivar correos",readDesc:"Consultar mensajes y remitentes permitidos.",writeDesc:"Crear y editar borradores sin enviarlos.",actionDesc:"Enviar o modificar correos requerirá confirmación por operación."},
+  {id:"whatsapp",name:"WhatsApp",category:"Mensajería",icon:"◉",read:"Consultar mensajes disponibles",write:"Preparar mensajes",actions:"Enviar mensajes",readDesc:"El acceso dependerá de las APIs y permisos que WhatsApp permita.",writeDesc:"Preparar texto sin enviarlo.",actionDesc:"El envío siempre requerirá confirmación y la integración puede tener limitaciones."},
+  {id:"contacts",name:"Contactos",category:"Comunicación",icon:"♙",read:"Consultar contactos seleccionados",write:"Crear o editar contactos",actions:"Compartir datos de contactos",readDesc:"Consultar únicamente los contactos autorizados.",writeDesc:"Crear o modificar fichas de contacto.",actionDesc:"Compartir información personal requerirá confirmación."},
+  {id:"sms",name:"SMS",category:"Comunicación",icon:"▤",read:"Leer SMS permitidos",write:"Preparar SMS",actions:"Enviar SMS",readDesc:"Depende de permisos y políticas de Android.",writeDesc:"Redactar mensajes sin enviarlos.",actionDesc:"Enviar mensajes requerirá confirmación; Android limita este acceso."},
+  {id:"phone",name:"Teléfono",category:"Comunicación",icon:"☎",read:"Consultar funciones disponibles",write:"Preparar una llamada",actions:"Iniciar llamadas",readDesc:"La información disponible depende de Android.",writeDesc:"Preparar una llamada sin iniciarla.",actionDesc:"Cada llamada requerirá confirmación explícita."},
+  {id:"calendar",name:"Google Calendar",category:"Productividad",icon:"▦",read:"Consultar calendario",write:"Crear o modificar eventos",actions:"Cancelar o responder invitaciones",readDesc:"Consultar calendarios que autorices.",writeDesc:"Crear o editar eventos y recordatorios.",actionDesc:"Cancelar eventos o responder invitaciones requerirá confirmación."},
+  {id:"drive",name:"Google Drive",category:"Archivos",icon:"▱",read:"Buscar y leer archivos",write:"Crear o modificar archivos",actions:"Compartir o eliminar archivos",readDesc:"Acceder solo a archivos y carpetas autorizados.",writeDesc:"Crear o editar documentos permitidos.",actionDesc:"Compartir o eliminar archivos requerirá confirmación reforzada."},
+  {id:"spotify",name:"Spotify",category:"Música",icon:"♫",read:"Buscar música y consultar biblioteca",write:"Crear o editar listas",actions:"Controlar reproducción",readDesc:"Buscar contenido y consultar datos disponibles.",writeDesc:"Crear o modificar listas de reproducción.",actionDesc:"Controlar reproducción en dispositivos autorizados."},
+  {id:"youtube",name:"YouTube",category:"Video",icon:"▶",read:"Buscar y consultar videos",write:"Gestionar listas propias",actions:"Acciones en la cuenta",readDesc:"Buscar videos y consultar información disponible.",writeDesc:"Crear o editar listas cuando la API lo permita.",actionDesc:"Publicar, comentar o realizar acciones en cuenta requerirá confirmación."},
+  {id:"googlehome",name:"Google Home",category:"Casa inteligente",icon:"⌂",read:"Consultar dispositivos y estados",write:"Editar rutinas compatibles",actions:"Controlar dispositivos",readDesc:"Solo dispositivos y datos expuestos por la integración.",writeDesc:"Modificar rutinas cuando la plataforma lo permita.",actionDesc:"Acciones domésticas sensibles requerirán confirmación."},
+  {id:"homeassistant",name:"Home Assistant",category:"Casa inteligente",icon:"⌂",read:"Consultar entidades y estados",write:"Crear o modificar automatizaciones",actions:"Ejecutar servicios y escenas",readDesc:"Consultar entidades autorizadas.",writeDesc:"Modificar automatizaciones y escenas permitidas.",actionDesc:"Desbloqueos, alarmas y acciones sensibles necesitarán confirmación reforzada."},
+  {id:"smartthings",name:"Samsung SmartThings",category:"Casa inteligente",icon:"◇",read:"Consultar dispositivos y estados",write:"Editar automatizaciones",actions:"Controlar dispositivos",readDesc:"Depende de los dispositivos y permisos disponibles.",writeDesc:"Editar rutinas compatibles.",actionDesc:"Acciones sensibles del hogar requerirán confirmación."},
+  {id:"onedrive",name:"OneDrive",category:"Archivos",icon:"☁",read:"Buscar y leer archivos",write:"Crear o modificar archivos",actions:"Compartir o eliminar archivos",readDesc:"Acceder solo a archivos y carpetas autorizados.",writeDesc:"Crear o editar archivos permitidos.",actionDesc:"Compartir o eliminar archivos requerirá confirmación reforzada."},
+  {id:"keep",name:"Google Keep",category:"Notas",icon:"▧",read:"Consultar notas",write:"Crear o editar notas",actions:"Eliminar o compartir notas",readDesc:"La integración está sujeta a las APIs disponibles.",writeDesc:"Crear o modificar notas si el acceso es compatible.",actionDesc:"Eliminar o compartir notas requerirá confirmación."},
+  {id:"maps",name:"Google Maps",category:"Ubicación y rutas",icon:"⌖",read:"Buscar lugares y consultar rutas",write:"Guardar lugares",actions:"Iniciar navegación",readDesc:"Consultar lugares y rutas según los permisos disponibles.",writeDesc:"Guardar sitios o listas personales cuando sea posible.",actionDesc:"Iniciar navegación será una acción solicitada por el usuario."},
+  {id:"weather",name:"Clima",category:"Información",icon:"☼",read:"Consultar clima y pronósticos",write:"Guardar ubicaciones favoritas",actions:"Enviar alertas configuradas",readDesc:"Consultar datos del proveedor meteorológico.",writeDesc:"Guardar preferencias locales de ubicación.",actionDesc:"Las alertas solo se activarán si se configura un servicio compatible."},
+  {id:"photos",name:"Google Photos",category:"Fotos y videos",icon:"▧",read:"Consultar fotos seleccionadas",write:"Crear álbumes o añadir elementos",actions:"Compartir o eliminar fotos",readDesc:"El acceso puede limitarse a elementos elegidos mediante Photo Picker.",writeDesc:"Depende de los permisos y APIs disponibles.",actionDesc:"Compartir o eliminar fotos requerirá confirmación reforzada."},
+  {id:"github",name:"GitHub",category:"Desarrollo",icon:"⌘",read:"Consultar repositorios y código",write:"Crear o modificar archivos y proyectos",actions:"Publicar cambios o gestionar repositorios",readDesc:"Consultar repositorios a los que concedas acceso.",writeDesc:"Editar archivos o preparar cambios.",actionDesc:"Publicar cambios, modificar permisos o eliminar repositorios requerirá confirmación."},
+  {id:"tasks",name:"Google Tasks",category:"Productividad",icon:"✓",read:"Consultar tareas",write:"Crear o editar tareas",actions:"Completar o eliminar tareas",readDesc:"Consultar listas de tareas autorizadas.",writeDesc:"Crear o modificar tareas.",actionDesc:"Eliminar tareas o completar acciones en lote requerirá confirmación."}
+];
+let activeConnectionId=null;
+function getConnectionPermissions(){
+  try{const data=JSON.parse(localStorage.getItem(CONNECTIONS_KEY)||"{}");return data&&typeof data==="object"?data:{}}
+  catch{return {}}
+}
+function renderConnections(){
+  const grid=$("#connectionGrid");if(!grid)return;grid.replaceChildren();
+  connectionApps.forEach(app=>{
+    const card=document.createElement("article");card.className="connection-card";
+    const top=document.createElement("div");top.className="connection-card-top";
+    const icon=document.createElement("div");icon.className="connection-icon";icon.textContent=app.icon;
+    const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=app.name;
+    const category=document.createElement("div");category.className="connection-category";category.textContent=app.category;
+    heading.append(title,category);top.append(icon,heading);
+    const state=document.createElement("span");state.className="connection-state";state.textContent="No conectada";
+    const button=document.createElement("button");button.type="button";button.textContent="Configurar permisos";button.addEventListener("click",()=>openConnectionDetail(app.id));
+    card.append(top,state,button);grid.appendChild(card);
+  });
+  $("#connectionCount").textContent=connectionApps.length+" aplicaciones · 0 conectadas";
+}
+function openConnectionDetail(id){
+  const app=connectionApps.find(item=>item.id===id);if(!app)return;activeConnectionId=id;
+  const saved=getConnectionPermissions()[id]||{};
+  $("#connectionDetailTitle").textContent=app.name+" · Permisos";
+  $("#connectionDetailDescription").textContent="Estado: no conectada. Configura las preferencias para esta aplicación.";
+  $("#readPermissionTitle").textContent=app.read;$("#readPermissionDescription").textContent=app.readDesc;
+  $("#writePermissionTitle").textContent=app.write;$("#writePermissionDescription").textContent=app.writeDesc;
+  $("#actionPermissionTitle").textContent=app.actions;$("#actionPermissionDescription").textContent=app.actionDesc;
+  $("#permissionRead").checked=saved.read===true;$("#permissionWrite").checked=saved.write===true;$("#permissionActions").checked=saved.actions===true;
+  $("#connectionNotice").textContent="";$("#connectionDetail").hidden=false;
+  $("#connectionDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeConnectionDetail(){activeConnectionId=null;$("#connectionDetail").hidden=true;}
+$("#closeConnectionDetail").addEventListener("click",closeConnectionDetail);
+$("#saveConnectionPermissions").addEventListener("click",()=>{
+  if(!activeConnectionId)return;const all=getConnectionPermissions();
+  all[activeConnectionId]={read:$("#permissionRead").checked,write:$("#permissionWrite").checked,actions:$("#permissionActions").checked};
+  try{localStorage.setItem(CONNECTIONS_KEY,JSON.stringify(all));$("#connectionNotice").textContent="Preferencias guardadas en este dispositivo. La cuenta sigue sin estar conectada.";logSecurityEvent("Permisos de aplicación modificados",connectionApps.find(app=>app.id===activeConnectionId)?.name||activeConnectionId);}
+  catch{$("#connectionNotice").textContent="No se pudieron guardar las preferencias. Revisa el almacenamiento disponible.";}
+});
+$("#resetConnectionPermissions").addEventListener("click",()=>{
+  if(!activeConnectionId)return;const all=getConnectionPermissions();delete all[activeConnectionId];
+  try{localStorage.setItem(CONNECTIONS_KEY,JSON.stringify(all));$("#permissionRead").checked=false;$("#permissionWrite").checked=false;$("#permissionActions").checked=false;$("#connectionNotice").textContent="Permisos restablecidos. La cuenta sigue sin estar conectada.";logSecurityEvent("Permisos restablecidos",connectionApps.find(app=>app.id===activeConnectionId)?.name||activeConnectionId);}
+  catch{$("#connectionNotice").textContent="No se pudieron restablecer los permisos.";}
+});
+renderConnections();
+
+/* PERFIL PERSONAL */
+const profileFields = {
+  name:$("#profileName"),
+  age:$("#profileAge"),
+  occupation:$("#profileOccupation"),
+  about:$("#profileAbout"),
+  interests:$("#profileInterests"),
+  preferences:$("#profilePreferences"),
+  goals:$("#profileGoals")
+};
+
+function emptyProfile(){
+  return {name:"",age:"",occupation:"",about:"",interests:"",preferences:"",goals:""};
+}
+
+function getProfile(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+    if(!saved||typeof saved!=="object")return emptyProfile();
+    const profile=emptyProfile();
+    Object.keys(profile).forEach(key=>{
+      profile[key]=typeof saved[key]==="string"?saved[key]:"";
+    });
+    return profile;
+  }catch{
+    return emptyProfile();
+  }
+}
+
+function saveProfile(showMessage=true){
+  const profile={};
+  Object.keys(profileFields).forEach(key=>{
+    profile[key]=profileFields[key].value.trim();
+  });
+
+  if(profile.age){
+    const age=Number(profile.age);
+    if(!Number.isInteger(age)||age<1||age>120){
+      $("#profileStatus").textContent="Revisa la edad. Introduce un número válido.";
+      return false;
+    }
+  }
+
+  try{
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+    if(showMessage)$("#profileStatus").textContent="Perfil guardado en este dispositivo.";
+    return true;
+  }catch(error){
+    console.error("Error guardando perfil:",error);
+    $("#profileStatus").textContent="No se pudo guardar. Revisa el almacenamiento disponible.";
+    return false;
+  }
+}
+
+function loadProfileIntoForm(){
+  const profile=getProfile();
+  Object.keys(profileFields).forEach(key=>{
+    profileFields[key].value=profile[key];
+  });
+}
+
+function isProfilePermissionEnabled(){
+  return localStorage.getItem(PROFILE_PERMISSION_KEY)==="true";
+}
+
+function updateProfilePermissionUI(){
+  const enabled=isProfilePermissionEnabled();
+  $("#profilePermission").checked=enabled;
+  $("#profilePermissionText").textContent=enabled
+    ?"Activado. IRYS puede recibir tu perfil como contexto en las solicitudes."
+    :"Desactivado. Tu perfil no se comparte con el servidor.";
+}
+
+const CONTACT_KEY = "irys_contact_v07";
+const CONTACT_PERMISSION_KEY = "irys_contact_permission_v07";
+
+function emptyContact(){return {email:"",phone:"",method:""};}
+function getContact(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(CONTACT_KEY)||"null");
+    if(!saved||typeof saved!=="object")return emptyContact();
+    return {email:typeof saved.email==="string"?saved.email:"",phone:typeof saved.phone==="string"?saved.phone:"",method:["email","phone"].includes(saved.method)?saved.method:""};
+  }catch{return emptyContact();}
+}
+function loadContactIntoForm(){
+  const data=getContact();
+  $("#contactEmail").value=data.email;
+  $("#contactPhone").value=data.phone;
+  $("#contactMethod").value=data.method;
+}
+function saveContact(showMessage=true){
+  const data={email:$("#contactEmail").value.trim(),phone:$("#contactPhone").value.trim(),method:$("#contactMethod").value};
+  if(data.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){
+    $("#contactStatus").textContent="Revisa el formato del correo electrónico.";return false;
+  }
+  if(data.phone&&!/^[+()\d\s.-]{7,25}$/.test(data.phone)){
+    $("#contactStatus").textContent="Revisa el número telefónico. Usa solo números, espacios y + ( ) . -";return false;
+  }
+  if(data.method==="email"&&!data.email){$("#contactStatus").textContent="Agrega un correo o selecciona otro medio preferido.";return false;}
+  if(data.method==="phone"&&!data.phone){$("#contactStatus").textContent="Agrega un teléfono o selecciona otro medio preferido.";return false;}
+  try{localStorage.setItem(CONTACT_KEY,JSON.stringify(data));if(showMessage)$("#contactStatus").textContent="Datos guardados en este navegador. No se enviaron al servidor.";return true;}
+  catch(error){console.error("Error guardando datos de contacto:",error);$("#contactStatus").textContent="No se pudieron guardar los datos en este navegador.";return false;}
+}
+function updateContactPermissionUI(){
+  const enabled=localStorage.getItem(CONTACT_PERMISSION_KEY)==="true";
+  $("#contactPermission").checked=enabled;
+  $("#contactPermissionText").textContent=enabled?"Activado. Preferencia local guardada; aún no habilita el envío al servidor.":"Desactivado. IRYS no tiene permiso para utilizar estos datos.";
+}
+
+function getProfileContext(){
+  if(!isProfilePermissionEnabled())return "";
+
+  const profile=getProfile();
+  const labels={
+    name:"Nombre o apodo",
+    age:"Edad",
+    occupation:"Ocupación o actividad",
+    about:"Sobre mí",
+    interests:"Intereses",
+    preferences:"Preferencias",
+    goals:"Objetivos y proyectos"
+  };
+
+  const lines=Object.keys(labels)
+    .filter(key=>profile[key])
+    .map(key=>`${labels[key]}: ${profile[key]}`);
+
+  if(!lines.length)return "";
+
+  return "PERFIL DEL USUARIO (información proporcionada por el usuario; úsala solo cuando sea relevante):\n"+lines.join("\n");
+}
+
+$("#saveProfile").addEventListener("click",()=>saveProfile(true));
+
+$("#deleteProfile").addEventListener("click",()=>{
+  const confirmed=confirm("¿Seguro que quieres eliminar todos los datos de tu perfil guardados en este dispositivo?");
+  if(!confirmed)return;
+
+  try{
+    localStorage.removeItem(PROFILE_KEY);
+    loadProfileIntoForm();
+    $("#profileStatus").textContent="Perfil eliminado de este dispositivo.";
+  }catch(error){
+    console.error("Error eliminando perfil:",error);
+    $("#profileStatus").textContent="No se pudo eliminar el perfil.";
+  }
+});
+
+$("#profilePermission").addEventListener("change",event=>{
+  const enabled=event.target.checked;
+
+  if(enabled){
+    const confirmed=confirm("¿Permites que IRYS incluya los datos de tu perfil en las solicitudes enviadas a su servidor? Puedes desactivar este permiso cuando quieras.");
+    if(!confirmed){
+      event.target.checked=false;
+      return;
+    }
+  }
+
+  try{
+    localStorage.setItem(PROFILE_PERMISSION_KEY,String(enabled));
+    updateProfilePermissionUI();
+    logSecurityEvent("Permiso de perfil actualizado",enabled?"Uso del perfil permitido en solicitudes al servidor.":"Uso del perfil desactivado.");
+  }catch(error){
+    console.error("No se pudo actualizar el permiso:",error);
+    event.target.checked=!enabled;
+    alert("No se pudo guardar el cambio de privacidad.");
+  }
+});
+
+loadProfileIntoForm();
+updateProfilePermissionUI();
+
+$("#saveContact").addEventListener("click",()=>saveContact(true));
+$("#deleteContact").addEventListener("click",()=>{
+  if(!confirm("¿Seguro que quieres eliminar los datos de contacto guardados en este navegador?"))return;
+  try{localStorage.removeItem(CONTACT_KEY);loadContactIntoForm();$("#contactStatus").textContent="Datos de contacto eliminados de este navegador.";}
+  catch(error){console.error("Error eliminando datos de contacto:",error);$("#contactStatus").textContent="No se pudieron eliminar los datos.";}
+});
+$("#contactPermission").addEventListener("change",event=>{
+  const enabled=event.target.checked;
+  if(enabled&&!confirm("¿Permites que IRYS tenga permiso local para utilizar estos datos en futuras funciones? Por ahora no se envían al servidor.")){event.target.checked=false;return;}
+  try{localStorage.setItem(CONTACT_PERMISSION_KEY,String(enabled));updateContactPermissionUI();logSecurityEvent("Preferencia de contacto actualizada",enabled?"Uso local permitido; no habilita envío al servidor.":"Uso local de contacto desactivado.");}
+  catch(error){console.error("No se pudo guardar el permiso de contacto:",error);event.target.checked=!enabled;alert("No se pudo guardar el cambio de privacidad.");}
+});
+loadContactIntoForm();
+updateContactPermissionUI();
+
+$("#tone").value=localStorage.getItem("irys_tone")||$("#tone").value;
+$("#theme").value=localStorage.getItem("irys_theme")||"dark";
+$("#tone").addEventListener("change",event=>localStorage.setItem("irys_tone",event.target.value));
+$("#theme").addEventListener("change",event=>localStorage.setItem("irys_theme",event.target.value));
+renderMemories();saveChats();renderChatList();renderActiveChat();
+
+/* LIMPIEZA DEL TEXTO PARA LA VOZ */
+function cleanSpeechText(text){
+  return String(text)
+    .replace(/```[\s\S]*?```/g,"")
+    .replace(/`([^`]+)`/g,"$1")
+    .replace(/\*\*(.*?)\*\*/g,"$1")
+    .replace(/\*(.*?)\*/g,"$1")
+    .replace(/__(.*?)__/g,"$1")
+    .replace(/_(.*?)_/g,"$1")
+    .replace(/~~(.*?)~~/g,"$1")
+    .replace(/\p{Extended_Pictographic}/gu,"")
+    .replace(/[*_~#]/g,"")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+/* REPRODUCCIÓN DE AUDIO GENERADO POR INWORLD */
+let currentAudio=null;
+
+function stopGeneratedAudio(){
+  if(currentAudio){
+    currentAudio.pause();
+    currentAudio.removeAttribute("src");
+    currentAudio=null;
+  }
+}
+
+async function playInworldAudio(text){
+  const clean=cleanSpeechText(text);
+  if(!clean)return;
+
+  stopGeneratedAudio();
+
+  const response=await fetch(IRYS_API+"/tts",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text:clean})
+  });
+
+  if(!response.ok){
+    let detail="";
+    try{
+      const data=await response.json();
+      detail=data.error||"";
+    }catch{}
+    throw new Error(detail||"Error de voz: "+response.status);
+  }
+
+  const blob=await response.blob();
+  if(!blob.size)throw new Error("Inworld devolvió un audio vacío.");
+
+  const audioUrl=URL.createObjectURL(blob);
+  const audio=new Audio(audioUrl);
+  currentAudio=audio;
+
+  try{
+    await new Promise((resolve,reject)=>{
+      audio.onended=resolve;
+      audio.onerror=()=>reject(new Error("No se pudo reproducir el audio."));
+      audio.play().catch(reject);
+    });
+  }finally{
+    audio.pause();
+    audio.removeAttribute("src");
+    URL.revokeObjectURL(audioUrl);
+    if(currentAudio===audio)currentAudio=null;
+  }
+}
+
+/* VOZ DEL CHAT NORMAL */
+async function speak(text){
+  if(!$("#speakToggle").checked)return;
+  const clean=cleanSpeechText(text);
+  if(!clean)return;
+
+  $("#voiceStatus").textContent="Mayte está hablando…";
+  try{
+    await playInworldAudio(clean);
+    $("#voiceStatus").textContent="Voz Mayte de Inworld";
+  }catch(error){
+    console.error("Error de voz Inworld:",error);
+    $("#voiceStatus").textContent="No se pudo reproducir Mayte.";
+  }
+}
+
+/* CONEXIÓN CON EL CEREBRO DE IRYS */
+async function preguntarAIRYS(mensaje,historial=[]){
+  const crossChatContext=irysChats.filter(chat=>chat.id!==activeChatId).map(chat=>{
+    const items=chat.messages.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-8);
+    if(!items.length)return "";
+    return `Conversación: ${chat.title}\n`+items.map(item=>`${item.role==="user"?"Usuario":"IRYS"}: ${item.content}`).join("\n");
+  }).filter(Boolean).join("\n\n").slice(-10000);
+
+  const memoriesForAI=getMemories();
+  const profileContext=getProfileContext();
+
+  if(profileContext){
+    memoriesForAI.push(profileContext);
+  }
+
+  const response=await fetch(IRYS_API,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      message:mensaje,
+      memories:memoriesForAI,
+      history:historial,
+      crossChatContext
+    })
+  });
+
+  if(!response.ok)throw new Error("Error del servidor: "+response.status);
+  const data=await response.json();
+  if(!data.reply)throw new Error("Respuesta inválida del servidor");
+  return data.reply;
+}
+
+/* CHAT */
+$("#chatForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const input=$("#messageInput");
+  const value=input.value.trim();
+  if(!value)return;
+
+  const chat=irysChats.find(item=>item.id===activeChatId);
+  if(!chat)return;
+
+  input.value="";
+  chat.messages.push({role:"user",content:value});
+  if(chat.title==="Nuevo chat"||chat.title==="Mi primer chat")chat.title=value.slice(0,30);
+
+  saveChats();
+  renderChatList();
+  $("#activeChatTitle").textContent=chat.title;
+  addMessage(value,"user");
+
+  const loading=addMessage("IRYS está pensando…","bot");
+  $("#sendBtn").disabled=true;
+
+  try{
+    const history=chat.messages.filter(item=>item.role==="user"||item.role==="assistant").slice(0,-1).slice(-12);
+    const answer=await preguntarAIRYS(value,history);
+    loading.textContent=answer;
+    chat.messages.push({role:"assistant",content:answer});
+    saveChats();
+    speak(answer);
+  }catch(error){
+    console.error("Error al responder:",error);
+    loading.textContent="No pude comunicarme con mi servidor. Inténtalo otra vez.";
+  }finally{
+    $("#sendBtn").disabled=false;
+    input.focus();
+  }
+});
+
+/* DICTADO NORMAL DEL CHAT */
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=$("#micBtn"),voiceStatus=$("#voiceStatus");
+
+if(SpeechRecognition){
+  const recognition=new SpeechRecognition();
+  recognition.lang="es-MX";
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+
+  mic.addEventListener("click",()=>{
+    try{
+      recognition.start();
+      mic.classList.add("active");
+      voiceStatus.textContent="Escuchando…";
+    }catch{
+      voiceStatus.textContent="El micrófono ya está activo.";
+    }
+  });
+
+  recognition.onresult=event=>{
+    $("#messageInput").value=event.results[0][0].transcript;
+    voiceStatus.textContent="Dictado listo. Revisa y envía.";
+  };
+
+  recognition.onerror=event=>{
+    voiceStatus.textContent=event.error==="not-allowed"?"Permiso de micrófono denegado.":"No se pudo reconocer la voz.";
+  };
+
+  recognition.onend=()=>mic.classList.remove("active");
+}else{
+  mic.disabled=true;
+  voiceStatus.textContent="Dictado no compatible en este navegador.";
+}
+
+/* MODO LLAMADA: NO GUARDA TRANSCRIPCIONES EN EL HISTORIAL */
+const callScreen=$("#callScreen"),callState=$("#callState");
+let callActive=false,callMuted=false,callBusy=false,callShouldListen=false;
+let callHistory=[];
+let callRecognition=null;
+
+function openCall(){
+  if(!SpeechRecognition){
+    callState.textContent="Este navegador no admite reconocimiento de voz.";
+    callScreen.classList.add("open");
+    return;
+  }
+
+  callScreen.classList.add("open");
+  callActive=true;
+  callShouldListen=false;
+  callBusy=false;
+  callHistory=[];
+  callState.textContent="Llamada lista. Pulsa el micrófono para comenzar.";
+}
+
+function stopCallRecognition(){
+  try{
+    if(callRecognition)callRecognition.stop();
+  }catch{}
+}
+
+function closeCall(){
+  callActive=false;
+  callShouldListen=false;
+  callBusy=false;
+  stopCallRecognition();
+  stopGeneratedAudio();
+  callScreen.classList.remove("open","listening","speaking");
+  callState.textContent="Llamada finalizada.";
+}
+
+function startCallListening(){
+  if(!callActive||!callShouldListen||callBusy||!callRecognition)return;
+
+  try{
+    callScreen.classList.remove("speaking");
+    callScreen.classList.add("listening");
+    callState.textContent="Te escucho…";
+    callRecognition.start();
+  }catch{
+    callState.textContent="No pude activar el micrófono. Pulsa el botón para reintentar.";
+  }
+}
+
+async function handleCallUtterance(text){
+  if(!callActive||callBusy)return;
+
+  callBusy=true;
+  callShouldListen=false;
+  callScreen.classList.remove("listening");
+  callState.textContent="IRYS está pensando…";
+
+  callHistory.push({role:"user",content:text});
+
+  try{
+    const answer=await preguntarAIRYS(text,callHistory.slice(0,-1).slice(-10));
+    callHistory.push({role:"assistant",content:answer});
+
+    if(!callActive)return;
+
+    if(!callMuted){
+      callState.textContent="Mayte está hablando…";
+      callScreen.classList.add("speaking");
+      await playInworldAudio(answer);
+    }
+  }catch(error){
+    console.error("Error en llamada:",error);
+    callState.textContent="No pude reproducir la voz de Mayte. Revisa la conexión.";
+  }finally{
+    callScreen.classList.remove("speaking");
+    if(callActive){
+      callBusy=false;
+      callShouldListen=true;
+      startCallListening();
+    }
+  }
+}
+
+$("#openCall")?.addEventListener("click",openCall);
+$("#closeCall").addEventListener("click",closeCall);
+$("#endCall").addEventListener("click",closeCall);
+
+$("#callTalk").addEventListener("click",()=>{
+  if(!callActive||!callRecognition)return;
+  callShouldListen=true;
+  startCallListening();
+});
+
+$("#callMute").addEventListener("click",()=>{
+  callMuted=!callMuted;
+  $("#callMute").textContent=callMuted?"🔇":"🔊";
+
+  if(callMuted)stopGeneratedAudio();
+
+  $("#callMute").setAttribute("aria-label",callMuted?"Activar voz":"Silenciar voz");
+});
+
+if(SpeechRecognition){
+  callRecognition=new SpeechRecognition();
+  callRecognition.lang="es-MX";
+  callRecognition.interimResults=false;
+  callRecognition.maxAlternatives=1;
+
+  callRecognition.onresult=event=>{
+    const heard=event.results?.[0]?.[0]?.transcript;
+    if(heard)handleCallUtterance(heard);
+  };
+
+  callRecognition.onerror=event=>{
+    callScreen.classList.remove("listening");
+    if(!callActive)return;
+
+    if(event.error==="not-allowed"){
+      callState.textContent="Permiso de micrófono denegado.";
+      callShouldListen=false;
+    }else{
+      callState.textContent="No pude reconocer tu voz. Pulsa el micrófono para reintentar.";
+      callShouldListen=false;
+    }
+  };
+
+  callRecognition.onend=()=>{
+    callScreen.classList.remove("listening");
+  };
+}else{
+  $("#callTalk").disabled=true;
+  $("#callTalk").textContent="—";
+}
+</script>
+</body>
+</html>
