@@ -392,7 +392,7 @@ footer{text-align:center;color:#667b9b;font-size:10px;padding:8px 0 15px}
         </div>
         <div class="card" style="margin-top:14px">
           <h3>Motor de autorización — banco de pruebas</h3>
-          <p class="hint">Evalúa los permisos locales de una aplicación. Es una prueba de políticas: no conecta cuentas ni ejecuta acciones externas.</p>
+          <p class="hint">Consulta el motor central de autorización (D1) para evaluar la política. Los permisos locales pueden bloquear solicitudes adicionales. Esta prueba no conecta cuentas ni ejecuta acciones externas.</p>
           <label for="securityTestApp">Aplicación solicitante</label>
           <select id="securityTestApp"><option value="">Selecciona una aplicación</option></select>
           <label for="securityTestAction">Tipo de solicitud</label>
@@ -451,6 +451,7 @@ const MEMORY_KEY = "irys_memories";
 const PROFILE_KEY = "irys_profile_v07";
 const PROFILE_PERMISSION_KEY = "irys_profile_permission_v07";
 const IRYS_API = "https://irys-api.irys-lab.workers.dev";
+const IRYS_AUTH_API = "https://irys-api-staging.irys-lab.workers.dev";
 const titles = {
   chat:"Chats",projects:"Proyectos",images:"Imágenes",
   personalize:"Personalizar",profile:"Mi perfil",contact:"Datos personales y contacto",
@@ -581,40 +582,80 @@ $("#clearSecurityLog").addEventListener("click",()=>{
 });
 loadSecuritySettings();renderSecurityLog();
 
-/* MOTOR LOCAL DE AUTORIZACIÓN: EVALÚA PREFERENCIAS; NO EJECUTA ACCIONES EXTERNAS */
-function evaluateAuthorization(request){
+/* MOTOR CENTRAL DE AUTORIZACIÓN: CONSULTA STAGING/D1. NUNCA EJECUTA ACCIONES. */
+async function evaluateAuthorization(request){
   const requestType=request&&request.type;
   const appId=request&&request.appId;
   const app=Array.isArray(connectionApps)?connectionApps.find(item=>item.id===appId):null;
+
   if(!app)return {status:"blocked",executable:false,message:"Aplicación desconocida. Solicitud bloqueada por seguridad."};
   if(!["routine","read","write","send","sensitive"].includes(requestType))return {status:"blocked",executable:false,message:"Tipo de solicitud desconocido. Solicitud bloqueada."};
+
+  // Las acciones sensibles siempre requieren confirmación reforzada y no se delegan.
   if(requestType==="sensitive")return {status:"reinforced",executable:false,message:"Acción sensible: requiere confirmación reforzada. No se permite ejecución automática."};
 
-  let settings={confirmNew:true,routine:false};
-  try{const saved=JSON.parse(localStorage.getItem(SECURITY_SETTINGS_KEY)||"null");if(saved&&typeof saved==="object")settings={confirmNew:saved.confirmNew!==false,routine:saved.routine===true};}catch{}
+  // El esquema D1 actual no contempla rutinas. No se convierten en escrituras.
+  if(requestType==="routine")return {status:"confirm",executable:false,message:"El motor central todavía no tiene una política específica para tareas rutinarias. Se requiere confirmación y no se ejecutó nada."};
+
+  // Los permisos por aplicación son una barrera local adicional: pueden bloquear,
+  // pero nunca conceden autorización por sí solos.
   const permissions=getConnectionPermissions()[appId]||{};
-  const permissionKey=requestType==="read"?"read":(requestType==="write"||requestType==="routine")?"write":"actions";
-  if(permissions[permissionKey]!==true)return {status:"blocked",executable:false,message:"No existe permiso local de "+(permissionKey==="read"?"lectura":permissionKey==="write"?"escritura":"acciones")+" para "+app.name+". Solicitud bloqueada."};
-  if(requestType==="routine"){
-    if(!settings.routine)return {status:"confirm",executable:false,message:"La ejecución rutinaria automática está desactivada. Se requiere confirmación explícita."};
-    return {status:"allowed",executable:false,message:"Preferencias permiten la tarea rutinaria para "+app.name+", pero la cuenta no está conectada y no existe un ejecutor implementado."};
+  const permissionKey=requestType==="read"?"read":requestType==="write"?"write":"actions";
+  if(permissions[permissionKey]!==true){
+    return {status:"blocked",executable:false,message:"El permiso local de "+(permissionKey==="read"?"lectura":permissionKey==="write"?"escritura":"acciones")+" está desactivado para "+app.name+". Solicitud bloqueada antes de consultar D1."};
   }
-  if(requestType==="read"&&!settings.confirmNew)return {status:"allowed",executable:false,message:"Lectura permitida por preferencias para "+app.name+". La integración aún no está conectada; no se ejecutó nada."};
-  if(requestType==="read")return {status:"confirm",executable:false,message:"La lectura tiene permiso local, pero la preferencia global exige confirmar este tipo de acción."};
-  if(requestType==="write")return {status:"confirm",executable:false,message:"Escritura permitida en preferencias para "+app.name+", pero requiere confirmación antes de ejecutarse."};
-  return {status:"confirm",executable:false,message:"La acción en "+app.name+" tiene permiso configurado, pero requiere confirmación por operación."};
+
+  try{
+    const response=await fetch(IRYS_AUTH_API+"/authorize",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action_type:requestType})
+    });
+    let data;
+    try{data=await response.json();}catch{return {status:"blocked",executable:false,message:"El motor central devolvió una respuesta no válida. Solicitud bloqueada."};}
+    if(!response.ok||!data||data.ok!==true){
+      return {status:"blocked",executable:false,message:(data&&data.reason)||("El motor central rechazó la solicitud (HTTP "+response.status+").")};
+    }
+
+    const decision=String(data.decision||"").toLowerCase();
+    const reason=typeof data.reason==="string"&&data.reason.trim()?data.reason.trim():"El motor central evaluó la política.";
+    if(data.action_type!==requestType){
+      return {status:"blocked",executable:false,message:"La respuesta del motor central no coincide con el tipo solicitado. Solicitud bloqueada."};
+    }
+    if(decision==="allow")return {status:"allowed",executable:false,message:reason+" Autorización de política únicamente; la integración no está conectada y no se ejecutó ninguna acción."};
+    if(decision==="confirm")return {status:"confirm",executable:false,message:reason+" Se requiere confirmación explícita; no se ejecutó ninguna acción."};
+    if(decision==="block")return {status:"blocked",executable:false,message:reason+" Solicitud bloqueada por la política central."};
+    return {status:"blocked",executable:false,message:"El motor central devolvió una decisión desconocida. Se aplicó bloqueo por seguridad."};
+  }catch(error){
+    console.error("Error consultando el motor central de autorización:",error);
+    return {status:"blocked",executable:false,message:"No fue posible contactar el motor central. Se aplicó bloqueo por seguridad."};
+  }
 }
 function loadSecurityTestApps(){
   const select=$("#securityTestApp");if(!select||!Array.isArray(connectionApps))return;
   select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Selecciona una aplicación";select.appendChild(first);
   connectionApps.forEach(app=>{const option=document.createElement("option");option.value=app.id;option.textContent=app.name;select.appendChild(option);});
 }
-$("#runSecurityTest").addEventListener("click",()=>{
-  const appId=$("#securityTestApp").value;const type=$("#securityTestAction").value;
-  const result=evaluateAuthorization({appId,type});
-  const labels={allowed:"PERMITIDA POR PREFERENCIA",confirm:"REQUIERE CONFIRMACIÓN",reinforced:"REQUIERE CONFIRMACIÓN REFORZADA",blocked:"BLOQUEADA"};
-  $("#securityTestResult").textContent=labels[result.status]+" — "+result.message;
-  logSecurityEvent("Prueba de autorización: "+labels[result.status],(appId||"Sin aplicación")+" · "+type+" · "+result.message);
+$("#runSecurityTest").addEventListener("click",async()=>{
+  const button=$("#runSecurityTest");
+  const appId=$("#securityTestApp").value;
+  const type=$("#securityTestAction").value;
+  const labels={allowed:"AUTORIZADA POR POLÍTICA",confirm:"REQUIERE CONFIRMACIÓN",reinforced:"REQUIERE CONFIRMACIÓN REFORZADA",blocked:"BLOQUEADA"};
+  button.disabled=true;
+  $("#securityTestResult").textContent="Consultando el motor central de autorización…";
+  try{
+    const result=await evaluateAuthorization({appId,type});
+    const label=labels[result.status]||"BLOQUEADA";
+    $("#securityTestResult").textContent=label+" — "+result.message;
+    logSecurityEvent("Prueba de autorización: "+label,(appId||"Sin aplicación")+" · "+type+" · "+result.message);
+  }catch(error){
+    const message="Error inesperado durante la evaluación. Solicitud bloqueada.";
+    $("#securityTestResult").textContent="BLOQUEADA — "+message;
+    logSecurityEvent("Prueba de autorización: BLOQUEADA",(appId||"Sin aplicación")+" · "+type+" · "+message);
+    console.error(error);
+  }finally{
+    button.disabled=false;
+  }
 });
 
 /* CENTRO DE CONEXIONES: CATÁLOGO Y PREFERENCIAS LOCALES */
